@@ -24,8 +24,11 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 | Kind | Name | What it does |
 |---|---|---|
 | Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence, who merges. Decides the content and hands the execution to the agents |
-| Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits or audits one PR with values already approved (Haiku) |
+| Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff), gets the user's ok, and has the EVD page created |
+| Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits, audits or merges (after the user's ok) one PR with values already approved (Haiku) |
+| Agent | [evidence-writer](plugins/maria-cacau/agents/evidence-writer.md) | Creates the EVD page from the "Evidência Maria Cacau" template with `ntn`, uploads the images, reads it back (Haiku) |
 | Agent | [git-operator](plugins/maria-cacau/agents/git-operator.md) | Creates a branch from the right base, commits and pushes, or cleans branches already merged (Haiku) |
+| Script | [evidence_capture.py](plugins/maria-cacau/skills/evidence/scripts/evidence_capture.py) | `capture`, `capture_gif`, `max_difference` for the evidence scripts (PyQt6, Pillow) |
 | Script | [check_pr.py](plugins/maria-cacau/skills/git-flow/scripts/check_pr.py) | Checks a PR, or a draft before opening it, against every rule; `OK`/`FAIL` per rule |
 
 ```bash

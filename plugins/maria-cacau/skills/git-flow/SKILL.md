@@ -16,7 +16,8 @@ the script disagree, the script is the contract: fix this page or the script in 
 | Show the plan and get the user's ok | **You**. Nothing reaches GitHub before the ok |
 | Create the branch, commit, push, delete merged branches | `git-operator` agent |
 | Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent |
-| Merge a PR | **Only the user**, or the agent when the user asks for that merge explicitly. A PR to `main` is never merged without the user |
+| Create the evidence page | `evidence` skill + `evidence-writer` agent; the user approves the images before, and the page status after |
+| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`, a merge commit (`--merge`). Then the main session moves the card to **Concluída** |
 
 The agents run on a small model: give them **every value resolved** (repo, numbers, exact title,
 exact body, labels). They decide nothing and stop on anything unexpected.
@@ -105,9 +106,16 @@ never created by the agents: tell the user.
 
 - Every code PR links its evidence page (base **[Kings] Evidências** in Notion) under
   `## Evidências`, as `[EVD-<n>](<link>)`. The `pre-merge` check fails the PR until that evidence
-  is **Aprovada**; approving it in Notion turns the check green within seconds.
+  is **Aprovada**; the user approving it in Notion turns the check green within seconds.
 - Label `no-evidence` only for **CI** and **Docs** PRs, which have nothing to show.
-- The evidence page itself is created by the user (or with them); the agents only link it.
+- The evidence is produced for the user, not by them: follow the `evidence` skill (images, the
+  user's ok on them, then the page through `evidence-writer`). The user then reviews the PR and the
+  evidence separately.
+- Links between them:
+  - PR → evidence: the `## Evidências` link, written by you.
+  - Evidence → PR, `PR` (URL) column: filled by the `pre-merge` check itself on its first run.
+  - Evidence → PR, `GitHub` relation column: the API cannot set it; the user does it by hand.
+  - PR ↔ card: GitHub links them from the `[KTK-<n>]` of the title.
 
 ## Flows
 
@@ -123,6 +131,11 @@ never created by the agents: tell the user.
 1. `pr-operator` with `ACTION: audit`. It returns the script's lines.
 2. Each `FAIL` → resolve the fix (a missing card or evidence is asked to the user), show it, and
    after the ok `pr-operator` with `ACTION: edit`.
+
+**Merge** (only after the user's ok for this PR)
+1. `pr-operator` with `ACTION: merge`. It refuses when the `pre-merge` check is not green.
+2. Move the card to **Concluída** in Notion (the GitHub automation does not always do it):
+   `ntn api v1/pages/<card id> -X PATCH -d '{"properties":{"Status":{"status":{"name":"Concluída"}}}}'`.
 
 **Clean merged branches**
 `git-operator` with `ACTION: clean-merged` lists the branches whose PR was merged with the same
