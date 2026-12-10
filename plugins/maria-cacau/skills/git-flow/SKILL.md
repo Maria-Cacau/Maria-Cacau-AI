@@ -50,7 +50,7 @@ exact body, labels). They decide nothing and stop on anything unexpected.
   invent one.
 - `<Type>`: `Feature`, `Fix`, `CI`, `Docs` or `Refactor`.
 - `<Area>`: optional, Title Case (`Design System`). CI PRs usually have none.
-- `<text>`: Portuguese, lowercase start, no final period, what the PR delivers
+- `<text>`: in the repo's PR language (see below), lowercase start, no final period, what the PR delivers
   (`badge usa o DSDot`, `pre-merge com check de evidência`).
 
 Examples: `[KTK-148] Feature - Design System: badge usa o DSDot`,
@@ -59,6 +59,16 @@ Examples: `[KTK-148] Feature - Design System: badge usa o DSDot`,
 **Release type** — only in repos whose `pre-merge.yml` passes `pr-title: true` (the future
 modules): `[KTK-<n>][MINOR] <Type> - ...` with `MAJOR`, `MINOR`, `PATCH` or `NONE`. Maria-Cacau-App
 has it **off**: never put the bracket there. The script reads the repo and tells which applies.
+
+## PR language
+
+Title text and body follow the repository, never a fixed language:
+
+1. The repo's `CLAUDE.md` names the PR language → use it.
+2. Otherwise, the language of most of its last merged PRs:
+   `gh pr list -R <repo> --state merged -L 10 --json title -q '.[].title'`.
+
+Today: Maria-Cacau-App and Maria-Cacau-Actions → Portuguese; Maria-Cacau-AI → English.
 
 ## PR body
 
@@ -87,7 +97,7 @@ Use the repo's `.github/pull_request_template.md`, filled — never an empty hea
 
 - `Card` must be the **same** `KTK-<n>` as the title. No `closes`, no status column.
 - `## Como testar` and `## Notas para o review` are optional: add only with real content.
-- Text in Portuguese. End with the Claude Code footer the session's attribution rules ask for.
+- Text in the repo's PR language. End with the Claude Code footer the session's attribution rules ask for.
 
 ## Labels
 
