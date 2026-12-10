@@ -1,0 +1,17 @@
+{
+  "name": "maria-cacau-ai",
+  "owner": {
+    "name": "Gui Reis",
+    "url": "https://github.com/Gui25Reis"
+  },
+  "metadata": {
+    "description": "Claude Code agents and skills for the Maria Cacau repositories"
+  },
+  "plugins": [
+    {
+      "name": "maria-cacau",
+      "source": "./plugins/maria-cacau",
+      "description": "Git flow of the Maria Cacau repositories: branch names, PR titles, PR body, labels and evidence, with agents that open, fix and audit PRs and handle branches"
+    }
+  ]
+}

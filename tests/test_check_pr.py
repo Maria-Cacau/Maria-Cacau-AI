@@ -1,0 +1,89 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+PATH = Path(__file__).resolve().parent.parent / "plugins/maria-cacau/skills/git-flow/scripts/check_pr.py"
+spec = importlib.util.spec_from_file_location("check_pr", PATH)
+check_pr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_pr)
+
+BODY = """## Infos
+
+| Tipo | Link |
+|---|---|
+| Card | [KTK-148](https://app.notion.com/p/abc) |
+
+## Overview
+
+O badge passa a usar o DSDot.
+
+## Ajustes feitos
+
+- Badge usa DSDot
+
+## Evidências
+
+[EVD-16](https://app.notion.com/p/def)
+"""
+
+
+def pr(**overrides):
+    base = {"title": "[KTK-148] Feature - Design System: badge usa o DSDot", "body": BODY,
+            "labels": ["enhancement", "design-system"], "base": "epic/design-system", "head": "feature/ds-badge-dot"}
+    return {**base, **overrides}
+
+
+def fails(data, needs_version=False):
+    return [line.split(":")[0].removeprefix("FAIL ") for line in check_pr.check(data, needs_version) if line.startswith("FAIL")]
+
+
+class CheckTests(unittest.TestCase):
+    def test_a_correct_pr_passes(self):
+        self.assertEqual(fails(pr()), [])
+
+    def test_title_without_card_or_type_fails(self):
+        self.assertIn("title format", fails(pr(title="Add DSSidebar with grouped nav items")))
+
+    def test_unknown_type(self):
+        self.assertIn("title type", fails(pr(title="[KTK-1] Feat - x")))
+
+    def test_release_type_follows_the_repo(self):
+        self.assertIn("release type", fails(pr(title="[KTK-148][MINOR] Feature - Design System: x")))
+        self.assertIn("release type", fails(pr(), needs_version=True))
+        self.assertNotIn("release type", fails(pr(title="[KTK-148][MINOR] Feature - Design System: x"), needs_version=True))
+
+    def test_labels_follow_type_and_area(self):
+        self.assertEqual(fails(pr(labels=[])), ["type label", "area label"])
+        self.assertIn("type label", fails(pr(title="[KTK-1] Fix - Design System: x", head="fix/x")))
+
+    def test_card_must_match_the_title(self):
+        self.assertIn("Infos card", fails(pr(title="[KTK-999] Feature - Design System: x")))
+
+    def test_empty_sections_fail(self):
+        body = BODY.replace("O badge passa a usar o DSDot.", "<!-- O que muda -->").replace("- Badge usa DSDot", "-")
+        self.assertEqual(fails(pr(body=body)), ["Overview", "Ajustes feitos"])
+
+    def test_evidence_or_no_evidence_for_ci_only(self):
+        no_link = BODY.replace("[EVD-16](https://app.notion.com/p/def)", "")
+        self.assertIn("evidence", fails(pr(body=no_link)))
+        self.assertIn("evidence", fails(pr(body=no_link, labels=["enhancement", "design-system", "no-evidence"])))
+        ci = pr(title="[KTK-143] CI - pre-merge", body=no_link.replace("KTK-148", "KTK-143"),
+                labels=["CI-CD", "no-evidence"], base="main", head="ci/pre-merge")
+        self.assertEqual(fails(ci), [])
+
+    def test_bare_notion_link_counts_as_evidence(self):
+        body = BODY.replace("[EVD-16](https://app.notion.com/p/def)", "https://app.notion.com/p/def")
+        self.assertEqual(fails(pr(body=body)), [])
+
+    def test_branch_name_and_base(self):
+        self.assertIn("branch name", fails(pr(head="feature/DS_Badge")))
+        self.assertIn("base branch", fails(pr(base="feature/other")))
+        ci = pr(title="[KTK-1] CI - x", body=BODY.replace("KTK-148", "KTK-1"), labels=["CI-CD"], base="develop", head="ci/x")
+        self.assertIn("base branch", fails(ci))
+
+    def test_release_branches_are_skipped(self):
+        self.assertEqual(fails(pr(title="Release: 5.2.0", body="", labels=[], base="main", head="release/5.2.0")), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

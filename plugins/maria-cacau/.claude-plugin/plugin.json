@@ -1,0 +1,10 @@
+{
+  "name": "maria-cacau",
+  "description": "Git flow of the Maria Cacau repositories: branch names, PR titles, PR body, labels and evidence, with agents that open, fix and audit PRs and handle branches",
+  "author": {
+    "name": "Gui Reis",
+    "url": "https://github.com/Gui25Reis"
+  },
+  "homepage": "https://github.com/Maria-Cacau/Maria-Cacau-AI",
+  "license": "GPL-3.0"
+}

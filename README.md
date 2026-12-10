@@ -1,0 +1,74 @@
+# Maria-Cacau-AI
+
+![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757)
+![Language](https://img.shields.io/badge/language-Python-3776AB?logo=python&logoColor=white)
+[![License](https://img.shields.io/badge/license-GPL--3.0-brightgreen)](./LICENSE)
+
+</br>
+
+Claude Code agents and skills for the Maria Cacau repositories. Generic, project-independent tools
+live in [KingsAI](https://github.com/Kings-Platform/KingsAI); what only makes sense here (the git
+flow, labels, evidence base, card prefix) lives in this marketplace.
+
+#### Index
+
+- [Plugins](#plugins)
+- [Install](#install)
+- [Validating](#validating)
+- [Author](#author)
+
+## Plugins
+
+### maria-cacau
+
+| Kind | Name | What it does |
+|---|---|---|
+| Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence, who merges. Decides the content and hands the execution to the agents |
+| Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits or audits one PR with values already approved (Haiku) |
+| Agent | [git-operator](plugins/maria-cacau/agents/git-operator.md) | Creates a branch from the right base, commits and pushes, or cleans branches already merged (Haiku) |
+| Script | [check_pr.py](plugins/maria-cacau/skills/git-flow/scripts/check_pr.py) | Checks a PR, or a draft before opening it, against every rule; `OK`/`FAIL` per rule |
+
+```bash
+# Check an open PR
+python3 plugins/maria-cacau/skills/git-flow/scripts/check_pr.py --repo Maria-Cacau/Maria-Cacau-App --pr 106
+```
+
+## Install
+
+```bash
+claude plugin marketplace add Maria-Cacau/Maria-Cacau-AI
+claude plugin install maria-cacau@maria-cacau-ai --scope user
+```
+
+## Validating
+
+```bash
+claude plugin validate .
+claude plugin validate plugins/maria-cacau
+python3 -m unittest discover -s tests
+
+# Install in a throwaway config, so the real ~/.claude stays untouched
+export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+claude plugin marketplace add ./
+claude plugin install maria-cacau@maria-cacau-ai --scope user
+claude plugin list
+```
+
+</br>
+
+---
+
+## Author
+
+<table>
+    <tr>
+        <td align="center">
+            <a href="https://github.com/Gui25Reis">
+                <img src="https://avatars1.githubusercontent.com/u/48360732" width="100px;" alt="Gui Reis's profile picture at GitHub"/><br>
+                <sub>
+                    <b>Gui Reis</b>
+                </sub>
+            </a>
+        </td>
+    </tr>
+</table>
