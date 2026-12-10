@@ -1,0 +1,4 @@
+# One label per plugin, named after its release tag suffix.
+mc:
+  - changed-files:
+      - any-glob-to-any-file: plugins/maria-cacau/**

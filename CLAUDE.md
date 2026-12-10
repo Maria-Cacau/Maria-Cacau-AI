@@ -12,6 +12,15 @@
 - Agente em modelo pequeno (Haiku): roteiro fechado, valores todos resolvidos no prompt, `STATUS: OK|ERROR` na saída, nada de decidir conteúdo.
 - Regra que dá pra checar vira código em `check_pr.py` (com teste); a skill descreve, o script é o contrato.
 
+## Versionamento
+
+- **Uma versão por plugin**, no `version` do `plugins/<nome>/.claude-plugin/plugin.json`, escrita pelo bot da release — não editar à mão. Tag `x.y.z-<sigla>` (ex.: `1.0.1-mc`): número primeiro, sigla no mapa `suffixes` do `release.yml`.
+- O tipo vem do **título do PR**: `[KTK-1][MINOR] Título` (card opcional), `MAJOR|MINOR|PATCH|NONE`, ou label `no-version`. O merge é **squash** (o assunto do commit é o título).
+- O `release.yml` (KingsActions `plugin-release`) versiona só os plugins que o push mudou: um **único** commit de bot na `main` com os `plugin.json` e o `RELEASES.md`, e uma release por plugin nesse commit.
+- Cada plugin tem uma label com a sigla (`.github/labeler.yml`), colocada sozinha no PR.
+- CI no PR: `claude plugin validate --strict`, `plugin-lint`, os testes de `tests/` e a auditoria dos workflows (zizmor).
+- **Eval só manual** (`eval.yml`, `workflow_dispatch`): gasta a cota da assinatura Claude do Gui. Nunca disparar sem ele pedir.
+
 ## Git
 
 - Trunk-based: branch curta a partir do `main`, PR pra `main`.

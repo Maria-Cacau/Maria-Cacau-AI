@@ -15,6 +15,7 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 - [Plugins](#plugins)
 - [Install](#install)
 - [Validating](#validating)
+- [CI and releases](#ci-and-releases)
 - [Author](#author)
 
 ## Plugins
@@ -56,6 +57,16 @@ claude plugin marketplace add ./
 claude plugin install maria-cacau@maria-cacau-ai --scope user
 claude plugin list
 ```
+
+</br>
+
+---
+
+## CI and releases
+
+- Every PR runs `claude plugin validate --strict`, the KingsActions `plugin-lint`, the tests in `tests/` and a workflow audit; the PR title carries the release type (`[MINOR] Title`, `MAJOR|MINOR|PATCH|NONE`, or the `no-version` label).
+- On merge to `main`, each changed plugin gets its own release, tagged `x.y.z-<suffix>` (e.g. `1.0.1-mc`); one bot commit writes the `plugin.json` versions and `RELEASES.md`.
+- The plugin eval (`eval.yml`) runs only by hand: it spends Claude subscription quota.
 
 </br>
 
