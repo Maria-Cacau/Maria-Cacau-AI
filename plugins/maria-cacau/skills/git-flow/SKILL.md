@@ -15,7 +15,7 @@ the script disagree, the script is the contract: fix this page or the script in 
 | Decide title, body, labels, branch and base | **You** (main session), with this page and the card/evidence in hand |
 | Show the plan and get the user's ok | **You**. Nothing reaches GitHub before the ok |
 | Create the branch, commit, push, delete merged branches | `git-operator` agent |
-| Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent |
+| Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent, **as the Kings Agent** (`kings agent-token`): the PR author is `kings-agent[bot]`, so the user reviews and approves it |
 | Create the evidence page | `evidence` skill + `evidence-writer` agent; the user approves the images before, and the page status after |
 | Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`, a merge commit (`--merge`). Then the main session moves the card to **Concluída** |
 

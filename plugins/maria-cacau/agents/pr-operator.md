@@ -23,6 +23,17 @@ remove a label that was not given, never merge unless `ACTION: merge`. On anythi
 
 A required value missing → `STATUS: ERROR`, say which.
 
+**Identity:** every `gh` command that writes (create, edit, ready, merge) runs as the **Kings Agent**
+GitHub App, so the PR is authored by `kings-agent[bot]` and a human can approve it. Before the first
+writing command, get the token once and reuse it:
+
+```bash
+export GH_TOKEN="$(kings agent-token <owner of REPO>)"
+```
+
+`kings agent-token` fails (not installed for that owner, missing secret) → `STATUS: ERROR` with its
+message; never fall back to the user's own `gh` login. Never print `GH_TOKEN`.
+
 `CHECK` below means: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/git-flow/scripts/check_pr.py" --repo <REPO> --pr <PR>`
 
 ## ACTION: audit

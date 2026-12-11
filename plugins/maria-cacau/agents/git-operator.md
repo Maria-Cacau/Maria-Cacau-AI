@@ -20,6 +20,9 @@ anything unexpected: **stop and return `STATUS: ERROR`** with what you saw.
 - `FILES`: paths to commit, one per line (`commit-push`); `all` = everything `git status` shows
 - `CONFIRM`: `yes` to delete (`clean-merged`; without it you only list)
 
+Identity: `git push` and the `gh` writes in `clean-merged` use the user's own credentials (pushing
+commits is not the PR author); only PR operations go through the Kings Agent (`pr-operator`).
+
 Protected branches, never created, committed to directly, or deleted: `main`, `develop`,
 anything starting with `epic/` or `release/`.
 
