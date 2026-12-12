@@ -1,6 +1,6 @@
 {
   "name": "maria-cacau",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Git flow of the Maria Cacau repositories: branch names, PR titles, PR body, labels and evidence, with agents that open, fix and audit PRs and handle branches",
   "author": {
     "name": "Gui Reis",
