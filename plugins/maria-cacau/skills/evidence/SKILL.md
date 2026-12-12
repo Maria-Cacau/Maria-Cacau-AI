@@ -59,6 +59,9 @@ Known quirks:
 Look at each image (Read it), fix what's wrong, then send them all with `SendUserFile` with one line
 each saying what it shows. Wait for the ok. A change asked → render again.
 
+This step is never skipped, even when the user asks to publish right away without seeing the
+images: say the page is only created after their ok on the images, send them, and wait.
+
 ## 3. The page
 
 Hand it to `evidence-writer` with every value resolved:

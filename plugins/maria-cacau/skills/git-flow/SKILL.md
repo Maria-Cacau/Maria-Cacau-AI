@@ -108,6 +108,7 @@ Use the repo's `.github/pull_request_template.md`, filled — never an empty hea
 | Refactor | `enhancement` |
 | Docs | `documentation` |
 | CI | `CI-CD` (+ `no-evidence`, see below) |
+| Sync (`main` → `develop`, `develop` → `epic/<name>`) | `gitflow-sync` (+ `no-evidence`) |
 
 Plus `design-system` when the area is Design System. Labels that don't exist in the repo are
 never created by the agents: tell the user.
@@ -146,6 +147,12 @@ never created by the agents: tell the user.
 1. `pr-operator` with `ACTION: merge`. It refuses when the `pre-merge` check is not green.
 2. Move the card to **Concluída** in Notion (the GitHub automation does not always do it):
    `ntn api v1/pages/<card id> -X PATCH -d '{"properties":{"Status":{"status":{"name":"Concluída"}}}}'`.
+
+**Sync a branch down the flow** (`main` → `develop`, `develop` → `epic/<name>`)
+A sync PR only pulls work already merged upstream: head is the upper branch itself, no card, title
+`Sync - <head> → <base>: <what it brings>`, labels `gitflow-sync` and `no-evidence`. Merge it with a
+**merge commit** (never squash), so the two branches keep a shared history and the next sync shows
+only new commits. The check script accepts it with just the `gitflow-sync` label.
 
 **Clean merged branches**
 `git-operator` with `ACTION: clean-merged` lists the branches whose PR was merged with the same

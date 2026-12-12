@@ -28,6 +28,9 @@ NO_EVIDENCE_TYPES = {"CI", "Docs"}
 VERSION_TYPES = ("MAJOR", "MINOR", "PATCH", "NONE")
 BRANCH_PREFIX = {"Feature": "feature", "Fix": "fix", "CI": "ci", "Docs": "docs", "Refactor": "refactor"}
 BOT_HEADS = re.compile(r"^release/\d+\.\d+\.\d+$")
+SYNC_LABEL = "gitflow-sync"
+# Sync PRs only pull merged work down the flow: main -> develop, develop -> an epic.
+SYNC_PAIRS = re.compile(r"^(main->develop|develop->epic/.+)$")
 TITLE = re.compile(
     r"^\[(?P<card>KTK-\d+)\]"
     r"(?:\[(?P<version>[A-Z]+)\])?"
@@ -78,6 +81,10 @@ def check(pr: dict, needs_version: bool) -> list[str]:
 
     if BOT_HEADS.match(head):
         return ["OK   release branch: opened by the release workflow, not checked"]
+
+    if SYNC_PAIRS.match(f"{head}->{base}"):
+        rule("sync label", SYNC_LABEL in labels, f"a {head} -> {base} sync PR carries the label {SYNC_LABEL}")
+        return results
 
     match = TITLE.match(title)
     rule("title format", bool(match),

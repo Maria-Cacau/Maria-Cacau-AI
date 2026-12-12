@@ -81,6 +81,13 @@ class CheckTests(unittest.TestCase):
         ci = pr(title="[KTK-1] CI - x", body=BODY.replace("KTK-148", "KTK-1"), labels=["CI-CD"], base="develop", head="ci/x")
         self.assertIn("base branch", fails(ci))
 
+    def test_sync_prs_only_need_the_sync_label(self):
+        sync = pr(title="Sync - main → develop", body="", labels=["gitflow-sync"], base="develop", head="main")
+        self.assertEqual(fails(sync), [])
+        self.assertEqual(fails({**sync, "labels": []}), ["sync label"])
+        self.assertEqual(fails({**sync, "base": "epic/design-system", "head": "develop"}), [])
+        self.assertIn("title format", fails({**sync, "base": "main", "head": "develop"}))
+
     def test_release_branches_are_skipped(self):
         self.assertEqual(fails(pr(title="Release: 5.2.0", body="", labels=[], base="main", head="release/5.2.0")), [])
 
