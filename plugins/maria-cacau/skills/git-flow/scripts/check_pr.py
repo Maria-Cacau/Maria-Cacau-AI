@@ -124,9 +124,11 @@ def check(pr: dict, needs_version: bool) -> list[str]:
     prefix = BRANCH_PREFIX.get(kind)
     rule("branch name", prefix is not None and re.fullmatch(rf"{prefix}/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None,
          f"branch should be `{prefix or '<type>'}/<kebab-case-name>` (got `{head}`)")
-    allowed_base = base == "main" if kind == "CI" else (base in ("develop", "main") or base.startswith("epic/"))
+    stacked = re.fullmatch(r"(?:feature|fix|refactor)/[a-z0-9]+(?:-[a-z0-9]+)*", base) is not None and head == f"{base}-tests"
+    allowed_base = base == "main" if kind == "CI" else (base in ("develop", "main") or base.startswith("epic/") or stacked)
     rule("base branch", allowed_base,
-         "CI PRs target `main`" if kind == "CI" else f"base must be `develop`, an `epic/<name>` or `main` (got `{base}`)")
+         "CI PRs target `main`" if kind == "CI" else
+         f"base must be `develop`, an `epic/<name>`, `main`, or the demand branch when the head is `<base>-tests` (got base `{base}`, head `{head}`)")
     return results
 
 

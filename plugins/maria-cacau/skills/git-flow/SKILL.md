@@ -32,6 +32,7 @@ exact body, labels). They decide nothing and stop on anything unexpected.
 | `feature/<name>` | New behaviour | the base it will go back to (`develop` or an `epic/<name>`) | that base |
 | `fix/<name>` | Bug fix | same as feature | that base |
 | `refactor/<name>`, `docs/<name>` | No behaviour change / docs only | same as feature | that base |
+| `feature/<name>-tests` (or `fix/`, `refactor/`) | The tests of a stacked PR (see below) | `feature/<name>` | `feature/<name>` |
 | `ci/<name>` | Workflows, CI, repo config | `main` | `main` |
 | `release/X.Y.Z` | Opened by the release workflow | — | `main` |
 
@@ -39,6 +40,24 @@ exact body, labels). They decide nothing and stop on anything unexpected.
   uses the `ds-` prefix.
 - `develop/<name>` is impossible (ref conflict with `develop`): use `epic/<name>`.
 - Merged branches are deleted automatically (repo setting). Leftovers: `git-operator` cleanup.
+
+## Stacked PRs
+
+A demand whose new tests and snapshots would bury the code in the diff is split in two PRs:
+
+| PR | Branch | Base | Carries |
+|---|---|---|---|
+| A, the demand | `feature/<x>` (or `fix/`, `refactor/`) | its normal base (`develop` or `epic/<name>`) | The code, plus only the existing tests that had to change |
+| B, the tests | `feature/<x>-tests`, created from `feature/<x>` | `feature/<x>` | New unit tests, UI stories and snapshot baselines |
+
+- **When:** the new tests are a large share of the diff. Small changes stay in one PR.
+- B uses the **same card** `KTK-<n>` as A, and its body says it is stacked on PR A (`#<A>`).
+- **Merge order**, each after the user's ok: B into A (merge commit), then A into its base with the
+  normal rules. The base never receives code without its tests.
+- A accepted UI snapshot changes (bot commit on A's branch) → merge A's branch into B before merging
+  B, otherwise B's snapshot check stays red.
+- Draft does not skip CI: `ci` and `ui-snapshot` run on every `pull_request`.
+- The script accepts a `feature/`, `fix/` or `refactor/` base only when the head is exactly `<base>-tests`.
 
 ## PR title
 
@@ -142,6 +161,12 @@ never created by the agents: tell the user.
 1. `pr-operator` with `ACTION: audit`. It returns the script's lines.
 2. Each `FAIL` → resolve the fix (a missing card or evidence is asked to the user), show it, and
    after the ok `pr-operator` with `ACTION: edit`.
+
+**Open stacked PRs** (see Stacked PRs)
+1. Open PR A as above (code only), from `feature/<x>`.
+2. `git-operator` `create-branch` `feature/<x>-tests` from `feature/<x>`; add the tests there.
+3. Open PR B as above with base `feature/<x>`, the same card, and "stacked on #<A>" in the Overview.
+4. Merge only on the user's ok: B first, then A (snapshot bot commit on A → merge A into B first).
 
 **Merge** (only after the user's ok for this PR)
 1. `pr-operator` with `ACTION: merge`. It refuses when the `pre-merge` check is not green.
