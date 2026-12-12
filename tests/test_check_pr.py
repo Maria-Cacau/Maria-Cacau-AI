@@ -81,6 +81,23 @@ class CheckTests(unittest.TestCase):
         ci = pr(title="[KTK-1] CI - x", body=BODY.replace("KTK-148", "KTK-1"), labels=["CI-CD"], base="develop", head="ci/x")
         self.assertIn("base branch", fails(ci))
 
+    def test_stacked_tests_pr_may_target_the_demand_branch(self):
+        stacked = pr(base="feature/ds-badge-dot", head="feature/ds-badge-dot-tests")
+        self.assertEqual(fails(stacked), [])
+        fix = pr(title="[KTK-1] Fix - Design System: x", body=BODY.replace("KTK-148", "KTK-1"),
+                 labels=["bug", "design-system"], base="fix/ds-dot", head="fix/ds-dot-tests")
+        self.assertEqual(fails(fix), [])
+
+    def test_stacked_base_needs_head_to_be_base_tests(self):
+        self.assertIn("base branch", fails(pr(base="feature/ds-badge-dot", head="feature/ds-other-tests")))
+        self.assertIn("base branch", fails(pr(base="feature/ds-badge-dot", head="feature/ds-badge-dot")))
+        self.assertIn("base branch", fails(pr(base="docs/ds-badge-dot", head="docs/ds-badge-dot-tests")))
+
+    def test_ci_stacked_still_requires_main(self):
+        ci = pr(title="[KTK-1] CI - x", body=BODY.replace("KTK-148", "KTK-1"), labels=["CI-CD"],
+                base="ci/x", head="ci/x-tests")
+        self.assertIn("base branch", fails(ci))
+
     def test_sync_prs_only_need_the_sync_label(self):
         sync = pr(title="Sync - main → develop", body="", labels=["gitflow-sync"], base="develop", head="main")
         self.assertEqual(fails(sync), [])
