@@ -4,4 +4,4 @@ Current release of each component. Full history: the repository's GitHub Release
 
 | Name | Version | Date | Release |
 |---|---|---|---|
-| maria-cacau | 1.1.0-mc | 2026-12-11 | [1.1.0-mc](https://github.com/Maria-Cacau/Maria-Cacau-AI/releases/tag/1.1.0-mc) |
+| maria-cacau | 1.2.0-mc | 2026-12-12 | [1.2.0-mc](https://github.com/Maria-Cacau/Maria-Cacau-AI/releases/tag/1.2.0-mc) |
