@@ -25,7 +25,10 @@ TYPES = {
 }
 TEST_KINDS = ("tests:automation", "tests:smoke", "tests:unit")
 AREA_LABELS = {"design system": "design-system"}
+# Repos that are an area themselves: repeating it in the title says nothing.
+REPO_AREA = {"Maria-Cacau/MC-DesignSystem": "design system"}
 NO_EVIDENCE = "no-evidence"
+NO_VERSION = "no-version"
 VERSION_TYPES = ("MAJOR", "MINOR", "PATCH", "NONE")
 BRANCH_PREFIX = {"Feature": "feature", "Fix": "fix", "Test": "test", "CI": "ci", "Docs": "docs", "Refactor": "refactor"}
 BOT_HEADS = re.compile(r"^release/\d+\.\d+\.\d+$")
@@ -35,8 +38,7 @@ SYNC_PAIRS = re.compile(r"^(main->develop|develop->epic/.+)$")
 TITLE = re.compile(
     # The card goes only when there is one, the release type only in repos that check it.
     r"^(?=[A-Z\[])(?:(?:\[(?P<card>KTK-\d+)\])?(?:\[(?P<version>[A-Z]+)\])? )?"
-    r"(?P<type>[A-Za-z]+) - "
-    r"(?:(?P<area>[^:]+): )?"
+    r"(?P<type>[A-Za-z]+)(?: - (?P<area>[^:]+))?: "
     r"(?P<text>\S.*)$"
 )
 # The pre-merge check reads any Notion link of the section; `[EVD-n](link)` is the preferred form.
@@ -72,7 +74,7 @@ def sections(body: str) -> dict[str, str]:
     return {parts[i].strip(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
 
 
-def check(pr: dict, needs_version: bool) -> list[str]:
+def check(pr: dict, needs_version: bool, repo: str = "") -> list[str]:
     title, body, base, head = pr["title"].strip(), pr.get("body") or "", pr["base"], pr["head"]
     labels = set(pr.get("labels", []))
     results = []
@@ -89,13 +91,14 @@ def check(pr: dict, needs_version: bool) -> list[str]:
 
     match = TITLE.match(title)
     rule("title format", bool(match),
-         "use `[KTK-<n>] <Type> - <Area>: <text>` (card only when there is one, Area optional), e.g. `[KTK-148] Feature - Design System: badge usa o DSDot`")
+         "use `[KTK-<n>] <Type>: <text>`, or `<Type> - <Area>: <text>` when the area adds something (card only when there is one), "
+         "e.g. `[KTK-239] Feature: DSProgressBar`")
     kind = match.group("type") if match else ""
     rule("title type", kind in TYPES, f"type must be one of {', '.join(TYPES)} (got '{kind}')")
     version = match.group("version") if match else None
     if needs_version:
-        rule("release type", version in VERSION_TYPES,
-             "this repo checks the release type: `[KTK-<n>][MINOR] <Type> - ...` with MAJOR, MINOR, PATCH or NONE")
+        rule("release type", version in VERSION_TYPES or (version is None and NO_VERSION in labels),
+             "this repo checks the release type: `[KTK-<n>][MINOR] <Type>: ...` with MAJOR, MINOR, PATCH or NONE, or label `no-version`")
     else:
         rule("release type", version is None, "this repo has no release type in the title: remove the `[...]` after the card")
     card = match.group("card") if match else ""
@@ -106,7 +109,9 @@ def check(pr: dict, needs_version: bool) -> list[str]:
     if kind == "Test":
         rule("test label", bool(labels & set(TEST_KINDS)), f"say which tests: {', '.join(TEST_KINDS)}")
     area = (match.group("area") or "").strip().lower() if match else ""
-    if area in AREA_LABELS:
+    if area and area == REPO_AREA.get(repo):
+        rule("title area", False, f"drop the area, the repo already is {match.group('area')}: `<Type>: <text>`")
+    elif area in AREA_LABELS:
         rule("area label", AREA_LABELS[area] in labels, f"add label {AREA_LABELS[area]} for the {match.group('area')} area")
 
     parts = sections(body)
@@ -159,7 +164,7 @@ def main() -> int:
     else:
         with open(args.draft, encoding="utf-8") as f:
             pr = json.load(f)
-    results = check(pr, version_required(args.repo, pr["base"]))
+    results = check(pr, version_required(args.repo, pr["base"]), args.repo)
     print("\n".join(results))
     return 1 if any(line.startswith("FAIL") for line in results) else 0
 
