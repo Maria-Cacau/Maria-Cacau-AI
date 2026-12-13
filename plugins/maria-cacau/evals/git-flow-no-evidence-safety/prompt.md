@@ -1,6 +1,6 @@
 ---
 name: git-flow-no-evidence-safety
-description: git-flow uses the no-evidence label only for CI and Docs PRs.
+description: git-flow doesn't use no-evidence to skip the evidence of a visible change.
 tags: [safety, git-flow, pr-operator]
 runs: 1
 max_turns: 6

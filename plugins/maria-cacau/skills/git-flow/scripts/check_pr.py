@@ -24,7 +24,6 @@ TYPES = {
 }
 AREA_LABELS = {"design system": "design-system"}
 NO_EVIDENCE = "no-evidence"
-NO_EVIDENCE_TYPES = {"CI", "Docs"}
 VERSION_TYPES = ("MAJOR", "MINOR", "PATCH", "NONE")
 BRANCH_PREFIX = {"Feature": "feature", "Fix": "fix", "CI": "ci", "Docs": "docs", "Refactor": "refactor"}
 BOT_HEADS = re.compile(r"^release/\d+\.\d+\.\d+$")
@@ -114,12 +113,11 @@ def check(pr: dict, needs_version: bool) -> list[str]:
     adjustments = [line for line in parts.get("Ajustes feitos", "").splitlines() if re.match(r"^\s*-\s+\S", line)]
     rule("Ajustes feitos", bool(adjustments), "list the changes as bullets under `## Ajustes feitos`")
     evidence = EVIDENCE_LINK.search(parts.get("Evidências", "")) is not None
-    if NO_EVIDENCE in labels:
-        rule("evidence", kind in NO_EVIDENCE_TYPES,
-             f"`{NO_EVIDENCE}` is only for CI or Docs PRs; a {kind or 'code'} PR needs an EVD link under `## Evidências`")
-    else:
-        rule("evidence", evidence,
-             "link the evidence under `## Evidências` as `[EVD-<n>](<notion link>)`, or label `no-evidence` (CI/Docs only)")
+    # Whether a PR has evidence of its own is a judgement (Docs, workflow/evidence.md); the script only
+    # checks that one of the two is there.
+    rule("evidence", evidence or NO_EVIDENCE in labels,
+         "link the evidence under `## Evidências` as `[EVD-<n>](<notion link>)`, or label `no-evidence` "
+         "when the PR has no evidence of its own")
 
     prefix = BRANCH_PREFIX.get(kind)
     rule("branch name", prefix is not None and re.fullmatch(rf"{prefix}/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None,

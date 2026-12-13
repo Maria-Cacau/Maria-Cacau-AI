@@ -63,10 +63,10 @@ class CheckTests(unittest.TestCase):
         body = BODY.replace("O badge passa a usar o DSDot.", "<!-- O que muda -->").replace("- Badge usa DSDot", "-")
         self.assertEqual(fails(pr(body=body)), ["Overview", "Ajustes feitos"])
 
-    def test_evidence_or_no_evidence_for_ci_only(self):
+    def test_evidence_link_or_no_evidence_label(self):
         no_link = BODY.replace("[EVD-16](https://app.notion.com/p/def)", "")
         self.assertIn("evidence", fails(pr(body=no_link)))
-        self.assertIn("evidence", fails(pr(body=no_link, labels=["enhancement", "design-system", "no-evidence"])))
+        self.assertNotIn("evidence", fails(pr(body=no_link, labels=["enhancement", "design-system", "no-evidence"])))
         ci = pr(title="[KTK-143] CI - pre-merge", body=no_link.replace("KTK-148", "KTK-143"),
                 labels=["CI-CD", "no-evidence"], base="main", head="ci/pre-merge")
         self.assertEqual(fails(ci), [])
