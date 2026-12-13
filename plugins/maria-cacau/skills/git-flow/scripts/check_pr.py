@@ -6,9 +6,10 @@
 
 Prints one line per rule, `OK` or `FAIL <rule>: <what to change>`, and exits 1 when any rule
 fails. The release-type bracket ([MAJOR]/[MINOR]/[PATCH]/[NONE]) is required only when the
-repo's pre-merge workflow turns the title check on (`pr-title: true`), and refused otherwise.
+repo's pull request workflow turns the title check on (`pr-title: true`), and refused otherwise.
 """
 import argparse
+import base64
 import json
 import re
 import subprocess
@@ -54,17 +55,17 @@ def gh(*args: str) -> str:
 
 
 def version_required(repo: str, ref: str) -> bool:
-    """True when the repo's pre-merge workflow at `ref` runs the title check."""
-    result = subprocess.run(
-        ["gh", "api", f"repos/{repo}/contents/.github/workflows/pre-merge.yml?ref={ref}", "-q", ".content"],
-        capture_output=True, text=True,
-    )
-    if result.returncode != 0:
-        return False
-    import base64
-
-    text = base64.b64decode(result.stdout.strip() or b"").decode(errors="replace")
-    return re.search(r"^\s*pr-title:\s*true\s*$", text, re.M) is not None
+    """True when the repo's pull request workflow at `ref` runs the title check."""
+    # pr.yml is the standard (one workflow per PR); pre-merge.yml is where it was before.
+    for workflow in ("pr.yml", "pre-merge.yml"):
+        result = subprocess.run(
+            ["gh", "api", f"repos/{repo}/contents/.github/workflows/{workflow}?ref={ref}", "-q", ".content"],
+            capture_output=True, text=True,
+        )
+        if result.returncode == 0:
+            text = base64.b64decode(result.stdout.strip() or b"").decode(errors="replace")
+            return re.search(r"^\s*pr-title:\s*true\s*$", text, re.M) is not None
+    return False
 
 
 def sections(body: str) -> dict[str, str]:
