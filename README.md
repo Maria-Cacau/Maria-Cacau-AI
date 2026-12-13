@@ -26,6 +26,8 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 |---|---|---|
 | Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence, who merges. Decides the content and hands the execution to the agents |
 | Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff), gets the user's ok, and has the EVD page created |
+| Skill | [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Map of the Python rules in Maria-Cacau-Docs and the DS wiki: what to read per task, what to check before handing code over |
+| Skill | [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | From approved card to merged PR: plan, worktree, subagent writing, checks, stacked PRs, evidence, wiki branch, merge |
 | Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits, audits or merges (after the user's ok) one PR with values already approved (Haiku) |
 | Agent | [evidence-writer](plugins/maria-cacau/agents/evidence-writer.md) | Creates the EVD page from the "Evidência Maria Cacau" template with `ntn`, uploads the images, reads it back (Haiku) |
 | Agent | [git-operator](plugins/maria-cacau/agents/git-operator.md) | Creates a branch from the right base, commits and pushes, or cleans branches already merged (Haiku) |
