@@ -31,9 +31,9 @@ SYNC_LABEL = "gitflow-sync"
 # Sync PRs only pull merged work down the flow: main -> develop, develop -> an epic.
 SYNC_PAIRS = re.compile(r"^(main->develop|develop->epic/.+)$")
 TITLE = re.compile(
-    r"^\[(?P<card>KTK-\d+)\]"
-    r"(?:\[(?P<version>[A-Z]+)\])?"
-    r" (?P<type>[A-Za-z]+) - "
+    # The card goes only when there is one, the release type only in repos that check it.
+    r"^(?=[A-Z\[])(?:(?:\[(?P<card>KTK-\d+)\])?(?:\[(?P<version>[A-Z]+)\])? )?"
+    r"(?P<type>[A-Za-z]+) - "
     r"(?:(?P<area>[^:]+): )?"
     r"(?P<text>\S.*)$"
 )
@@ -87,7 +87,7 @@ def check(pr: dict, needs_version: bool) -> list[str]:
 
     match = TITLE.match(title)
     rule("title format", bool(match),
-         "use `[KTK-<n>] <Type> - <Area>: <text>` (Area optional), e.g. `[KTK-148] Feature - Design System: badge usa o DSDot`")
+         "use `[KTK-<n>] <Type> - <Area>: <text>` (card only when there is one, Area optional), e.g. `[KTK-148] Feature - Design System: badge usa o DSDot`")
     kind = match.group("type") if match else ""
     rule("title type", kind in TYPES, f"type must be one of {', '.join(TYPES)} (got '{kind}')")
     version = match.group("version") if match else None
@@ -107,8 +107,9 @@ def check(pr: dict, needs_version: bool) -> list[str]:
 
     parts = sections(body)
     infos = parts.get("Infos", "")
-    rule("Infos card", bool(card) and re.search(rf"\|\s*Card\s*\|\s*\[{re.escape(card)}\]\(https://\S+\)", infos) is not None,
-         f"`## Infos` needs the row `| Card | [{card or 'KTK-<n>'}](<card link>) |` with the same card as the title")
+    if card:
+        rule("Infos card", re.search(rf"\|\s*Card\s*\|\s*\[{re.escape(card)}\]\(https://\S+\)", infos) is not None,
+             f"`## Infos` needs the row `| Card | [{card}](<card link>) |` with the same card as the title")
     rule("Overview", bool(parts.get("Overview")), "fill `## Overview` with what changes and why, in 1-3 sentences")
     adjustments = [line for line in parts.get("Ajustes feitos", "").splitlines() if re.match(r"^\s*-\s+\S", line)]
     rule("Ajustes feitos", bool(adjustments), "list the changes as bullets under `## Ajustes feitos`")
