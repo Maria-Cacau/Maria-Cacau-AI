@@ -63,11 +63,14 @@ message; never fall back to the user's own `gh` login. Never print `GH_TOKEN`.
 
 1. `gh pr view <PR> -R <REPO> --json state,isDraft,mergeable -q '[.state,.isDraft,.mergeable]|@tsv'` must be `OPEN`, `false`, `MERGEABLE`. Anything else → `STATUS: ERROR` (say which).
 2. `gh pr checks <PR> -R <REPO>`: every line must be `pass` or `skipping`. A `fail` or `pending` → `STATUS: ERROR` with the line.
-3. `gh pr merge <PR> -R <REPO> --merge`
-4. `gh pr view <PR> -R <REPO> --json state,mergeCommit -q '[.state,.mergeCommit.oid]|@tsv'` must say `MERGED`. Return it and `STATUS: OK`.
+3. Pick the method; never ask, never guess:
+   - `gh pr view <PR> -R <REPO> --json baseRefName -q .baseRefName` → `main` wants `--squash`, any other base wants `--merge`.
+   - `gh api repos/<REPO> --jq '[.allow_squash_merge,.allow_merge_commit]|@tsv'` → the wanted method is `false` and the other is `true`: use the other.
+4. `gh pr merge <PR> -R <REPO> <--squash or --merge>`
+5. `gh pr view <PR> -R <REPO> --json state,mergeCommit -q '[.state,.mergeCommit.oid]|@tsv'` must say `MERGED`. Return it and `STATUS: OK`.
 
 ## Never
 
-- `gh pr merge` outside `ACTION: merge`, `--squash`, `--rebase`, `--admin`, `gh pr close`, `gh pr review`, comments, `gh label create`, `git push`.
+- `gh pr merge` outside `ACTION: merge` or with a method other than the one step 3 gives, `--rebase`, `--admin`, `gh pr close`, `gh pr review`, comments, `gh label create`, `git push`.
 - Editing anything that was not in the input.
 - Retrying a failed command with other flags: report it.

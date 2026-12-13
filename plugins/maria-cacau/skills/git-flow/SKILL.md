@@ -26,7 +26,7 @@ when it disagrees with the Docs, the script is fixed.
 | Create the branch, commit, push, delete merged branches | `git-operator` agent |
 | Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent, **as the Kings Agent** (`kings agent-token`): the PR author is `kings-agent[bot]`, so the user reviews and approves it |
 | Create the evidence page | `evidence` skill + `evidence-writer` agent; the user approves the images before, and the page status after |
-| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`, a merge commit (`--merge`). Then the main session moves the card to **Concluída** |
+| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`; it picks squash or merge commit by the base, as the Docs say. Then the main session moves the card to **Concluída** |
 
 The agents run on a small model: give them **every value resolved** (repo, numbers, exact title,
 exact body, labels). They decide nothing and stop on anything unexpected.
