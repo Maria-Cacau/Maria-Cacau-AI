@@ -18,6 +18,10 @@ separately**, then approves the evidence in Notion, which turns the PR's `pre-me
 
 ## 1. Render
 
+**A change in the app's screens or behaviour** is recorded by using the app: the
+[app-driver](../app-driver/SKILL.md) skill takes the images, the GIFs and the before and after, with
+made-up data. The script below is for components rendered on their own.
+
 A throwaway script per PR, in the session scratchpad, **never committed**. It builds the widgets
 and calls [`scripts/evidence_capture.py`](scripts/evidence_capture.py):
 
