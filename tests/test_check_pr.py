@@ -98,6 +98,16 @@ class CheckTests(unittest.TestCase):
         self.assertIn("base branch", fails(pr(base="feature/ds-badge-dot", head="feature/ds-badge-dot")))
         self.assertIn("base branch", fails(pr(base="docs/ds-badge-dot", head="docs/ds-badge-dot-tests")))
 
+    def test_tests_pr(self):
+        tests = pr(title="[KTK-1] Test - App: x", body=BODY.replace("KTK-148", "KTK-1"), base="epic/testes", head="test/products",
+                   labels=["tests", "tests:automation", "no-evidence"])
+        self.assertEqual(fails(tests), [])
+        self.assertEqual(fails({**tests, "labels": ["tests", "no-evidence"]}), ["test label"])
+        self.assertIn("type label", fails({**tests, "labels": ["tests:automation", "no-evidence"]}))
+        self.assertEqual(fails({**tests, "base": "test/smoke"}), [])
+        self.assertEqual(fails({**tests, "base": "feature/stock", "head": "feature/stock-tests"}), [])
+        self.assertIn("base branch", fails({**tests, "base": "docs/x"}))
+
     def test_ci_stacked_still_requires_main(self):
         ci = pr(title="[KTK-1] CI - x", body=BODY.replace("KTK-148", "KTK-1"), labels=["CI-CD"],
                 base="ci/x", head="ci/x-tests")

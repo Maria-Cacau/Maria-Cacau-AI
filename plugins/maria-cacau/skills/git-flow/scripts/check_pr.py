@@ -18,14 +18,16 @@ TYPES = {
     # title type: labels it must carry
     "Feature": {"enhancement"},
     "Fix": {"bug"},
+    "Test": {"tests", "no-evidence"},
     "CI": {"CI-CD"},
     "Docs": {"documentation"},
     "Refactor": {"enhancement"},
 }
+TEST_KINDS = ("tests:automation", "tests:smoke", "tests:unit")
 AREA_LABELS = {"design system": "design-system"}
 NO_EVIDENCE = "no-evidence"
 VERSION_TYPES = ("MAJOR", "MINOR", "PATCH", "NONE")
-BRANCH_PREFIX = {"Feature": "feature", "Fix": "fix", "CI": "ci", "Docs": "docs", "Refactor": "refactor"}
+BRANCH_PREFIX = {"Feature": "feature", "Fix": "fix", "Test": "test", "CI": "ci", "Docs": "docs", "Refactor": "refactor"}
 BOT_HEADS = re.compile(r"^release/\d+\.\d+\.\d+$")
 SYNC_LABEL = "gitflow-sync"
 # Sync PRs only pull merged work down the flow: main -> develop, develop -> an epic.
@@ -101,6 +103,8 @@ def check(pr: dict, needs_version: bool) -> list[str]:
     if kind in TYPES:
         missing = TYPES[kind] - labels
         rule("type label", not missing, f"add label(s) {', '.join(sorted(missing))} for a {kind} PR")
+    if kind == "Test":
+        rule("test label", bool(labels & set(TEST_KINDS)), f"say which tests: {', '.join(TEST_KINDS)}")
     area = (match.group("area") or "").strip().lower() if match else ""
     if area in AREA_LABELS:
         rule("area label", AREA_LABELS[area] in labels, f"add label {AREA_LABELS[area]} for the {match.group('area')} area")
@@ -121,9 +125,12 @@ def check(pr: dict, needs_version: bool) -> list[str]:
          "when the PR has no evidence of its own")
 
     prefix = BRANCH_PREFIX.get(kind)
-    rule("branch name", prefix is not None and re.fullmatch(rf"{prefix}/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None,
-         f"branch should be `{prefix or '<type>'}/<kebab-case-name>` (got `{head}`)")
     stacked = re.fullmatch(r"(?:feature|fix|refactor)/[a-z0-9]+(?:-[a-z0-9]+)*", base) is not None and head == f"{base}-tests"
+    named = prefix is not None and re.fullmatch(rf"{prefix}/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None
+    rule("branch name", named or (kind == "Test" and stacked),
+         f"branch should be `{prefix or '<type>'}/<kebab-case-name>` (got `{head}`)")
+    if kind == "Test" and named:
+        stacked = re.fullmatch(r"(?:feature|fix|refactor|test)/[a-z0-9]+(?:-[a-z0-9]+)*", base) is not None
     allowed_base = base == "main" if kind == "CI" else (base in ("develop", "main") or base.startswith("epic/") or stacked)
     rule("base branch", allowed_base,
          "CI PRs target `main`" if kind == "CI" else
