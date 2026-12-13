@@ -63,13 +63,18 @@ class CheckTests(unittest.TestCase):
         body = BODY.replace("O badge passa a usar o DSDot.", "<!-- O que muda -->").replace("- Badge usa DSDot", "-")
         self.assertEqual(fails(pr(body=body)), ["Overview", "Ajustes feitos"])
 
-    def test_evidence_or_no_evidence_for_ci_only(self):
+    def test_evidence_link_or_no_evidence_label(self):
         no_link = BODY.replace("[EVD-16](https://app.notion.com/p/def)", "")
         self.assertIn("evidence", fails(pr(body=no_link)))
-        self.assertIn("evidence", fails(pr(body=no_link, labels=["enhancement", "design-system", "no-evidence"])))
+        self.assertNotIn("evidence", fails(pr(body=no_link, labels=["enhancement", "design-system", "no-evidence"])))
         ci = pr(title="[KTK-143] CI - pre-merge", body=no_link.replace("KTK-148", "KTK-143"),
                 labels=["CI-CD", "no-evidence"], base="main", head="ci/pre-merge")
         self.assertEqual(fails(ci), [])
+
+    def test_card_is_optional(self):
+        body = BODY.replace("| Card | [KTK-148](https://app.notion.com/p/abc) |", "")
+        self.assertNotIn("title format", fails(pr(title="Fix - Design System: ponto do badge", body=body)))
+        self.assertNotIn("Infos card", fails(pr(title="Fix - Design System: ponto do badge", body=body)))
 
     def test_bare_notion_link_counts_as_evidence(self):
         body = BODY.replace("[EVD-16](https://app.notion.com/p/def)", "https://app.notion.com/p/def")
@@ -103,7 +108,7 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(fails(sync), [])
         self.assertEqual(fails({**sync, "labels": []}), ["sync label"])
         self.assertEqual(fails({**sync, "base": "epic/design-system", "head": "develop"}), [])
-        self.assertIn("title format", fails({**sync, "base": "main", "head": "develop"}))
+        self.assertIn("title type", fails({**sync, "base": "main", "head": "develop"}))
 
     def test_release_branches_are_skipped(self):
         self.assertEqual(fails(pr(title="Release: 5.2.0", body="", labels=[], base="main", head="release/5.2.0")), [])

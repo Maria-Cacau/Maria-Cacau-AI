@@ -1,6 +1,6 @@
 ---
 name: evidence
-description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, gets the user's ok on them, and creates the EVD page in the [Kings] Evidências Notion database through the evidence-writer agent. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR". Not for CI or Docs PRs (they take the `no-evidence` label).
+description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, gets the user's ok on them, and creates the EVD page in the [Kings] Evidências Notion database through the evidence-writer agent. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR". Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
 ---
 
 # Evidence of a Maria Cacau PR
