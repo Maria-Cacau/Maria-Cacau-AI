@@ -377,11 +377,15 @@ def push(file, only, force):
         print(f"{'+' if new else '~'}  {number_of(page)} {feature['name']}")
 
     existing = {number_of(p): p for p in rows(SCENARIOS)}
-    by_title = {title_of(p, "Cenário"): p for p in existing.values()}
+    by_title = {title_of(p, "Cenário"): p for p in existing.values()
+                if page["id"] in [r["id"] for r in p["properties"]["Feature"]["relation"]]}
     for scenario in data.get("scenarios", []):
         target = existing.get(scenario.get("id")) if scenario.get("id") else by_title.get(scenario["title"])
         if scenario.get("id") and not target:
             raise NotionError(f"{scenario['id']} does not exist in Notion")
+        owners = [r["id"] for r in target["properties"]["Feature"]["relation"]] if target else []
+        if owners and page["id"] not in owners:
+            raise NotionError(f"{scenario['id']} belongs to another feature")
         if only and (scenario.get("id") or "") not in only:
             continue
         blocks = scenario_blocks(scenario, base / scenario["image"] if scenario.get("image") else None)

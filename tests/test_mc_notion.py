@@ -82,6 +82,34 @@ class Ownership(unittest.TestCase):
 
 
 class Commands(unittest.TestCase):
+    def push(self, scenario):
+        """Pushes one scenario of feature F; Notion already has the same title in feature G."""
+        def page(number, owner):
+            return {"id": f"s{number}", "url": "", "properties": {
+                "ID": {"unique_id": {"prefix": "MCBDD", "number": number}}, "Cenário": {"title": [{"plain_text": "T"}]},
+                "Feature": {"relation": [{"id": owner}]}}}
+        feature = {"id": "F", "url": "", "properties": {"ID": {"unique_id": {"prefix": "MCFEAT", "number": 1}},
+                                                         "Feature": {"title": [{"plain_text": "F"}]}}}
+        path = Path(tempfile.mkdtemp()) / "feature.json"
+        path.write_text(json.dumps({"feature": {"name": "F", "pain": "P"}, "scenarios": [scenario]}))
+        created = []
+
+        def ntn(url, body=None, method=None):
+            if url == "/v1/pages":
+                created.append(body)
+                return page(2, "F")
+            return {"results": []}
+        with mock.patch.object(mc, "rows", side_effect=lambda source, where=None: [feature] if source == mc.FEATURES else [page(1, "G")]), \
+                mock.patch.object(mc, "ntn", side_effect=ntn):
+            return mc.main(["push", str(path)]), created, json.loads(path.read_text())
+
+    def test_same_title_in_another_feature_is_a_new_scenario(self):
+        code, created, saved = self.push(SCENARIO)
+        self.assertEqual((code, len(created), saved["scenarios"][0]["id"]), (0, 1, "MCBDD-2"))
+
+    def test_id_of_another_feature_is_refused(self):
+        self.assertEqual(self.push({**SCENARIO, "id": "MCBDD-1"})[:2], (1, []))
+
     def test_check_never_calls_notion(self):
         path = Path(tempfile.mkdtemp()) / "card.json"
         path.write_text(json.dumps(CARD))
