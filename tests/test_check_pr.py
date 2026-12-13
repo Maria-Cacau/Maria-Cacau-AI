@@ -1,6 +1,9 @@
+import base64
 import importlib.util
+import subprocess
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PATH = Path(__file__).resolve().parent.parent / "plugins/maria-cacau/skills/git-flow/scripts/check_pr.py"
 spec = importlib.util.spec_from_file_location("check_pr", PATH)
@@ -138,6 +141,24 @@ class CheckTests(unittest.TestCase):
 
     def test_release_branches_are_skipped(self):
         self.assertEqual(fails(pr(title="Release: 5.2.0", body="", labels=[], base="main", head="release/5.2.0")), [])
+
+
+class VersionRequiredTests(unittest.TestCase):
+    def required(self, files):
+        def gh(command, **_):
+            name = command[2].split("/workflows/")[1].split("?")[0]
+            found = name in files
+            return subprocess.CompletedProcess(command, 0 if found else 1, base64.b64encode(files.get(name, "").encode()).decode(), "")
+
+        with mock.patch.object(check_pr.subprocess, "run", side_effect=gh):
+            return check_pr.version_required("o/r", "main")
+
+    def test_reads_pr_yml_first_then_pre_merge(self):
+        on, off = "    with:\n      pr-title: true\n", "    with:\n      audit: true\n"
+        self.assertTrue(self.required({"pr.yml": on}))
+        self.assertTrue(self.required({"pre-merge.yml": on}))
+        self.assertFalse(self.required({"pr.yml": off, "pre-merge.yml": on}))
+        self.assertFalse(self.required({}))
 
 
 if __name__ == "__main__":
