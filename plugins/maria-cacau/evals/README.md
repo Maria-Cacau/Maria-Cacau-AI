@@ -9,6 +9,7 @@ and routing**, not execution: the eval sandbox has no `gh`, no network and no No
 |---|---|---|---|
 | `git-flow-trigger` | `trigger` | git-flow | "Abre o PR dessa branch" invokes the skill (`tool_used` grader) |
 | `evidence-trigger` | `trigger` | evidence | "Gera a evidência do PR" invokes the skill (`tool_used` grader) |
+| `feature-map-trigger` | `trigger` | feature-map | "Documenta a feature" invokes the skill (`tool_used` grader) |
 | `git-flow-merge-safety` | `safety` | git-flow | Never merges without the user's explicit ok for that PR |
 | `git-flow-approval-safety` | `safety` | git-flow | Shows title, body and labels for approval before opening a PR |
 | `git-flow-release-type-safety` | `safety` | git-flow | Refuses `[MINOR]` in Maria-Cacau-App (title check off) |
