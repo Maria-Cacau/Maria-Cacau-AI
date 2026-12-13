@@ -295,8 +295,8 @@ def validate(data, base):
         errors += [f"{where}: missing '{key}'" for key in ("title", "type", "given", "when", "then") if not scenario.get(key)]
         errors += [f"{where}: '{key}' must be a list" for key in ("given", "when", "then")
                    if scenario.get(key) and not isinstance(scenario[key], list)]
-        if scenario.get("type") not in (None, "Smoke", "E2E"):
-            errors.append(f"{where}: type must be Smoke or E2E")
+        if scenario.get("type") not in (None, "Smoke", "Automation"):
+            errors.append(f"{where}: type must be Smoke or Automation")
         if scenario.get("title") in seen:
             errors.append(f"{where}: repeated title")
         seen.add(scenario.get("title"))

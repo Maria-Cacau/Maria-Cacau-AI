@@ -11,7 +11,7 @@ mc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mc)
 
 CARD = {"title": "T", "type": "Task", "summary": "S", "why": "W", "done": "D", "sections": [{"heading": "H", "text": ["x"]}]}
-SCENARIO = {"title": "T", "type": "E2E", "given": ["que a"], "when": ["b"], "then": ["c", "d"]}
+SCENARIO = {"title": "T", "type": "Automation", "given": ["que a"], "when": ["b"], "then": ["c", "d"]}
 
 
 def words(block):

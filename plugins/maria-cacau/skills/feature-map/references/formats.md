@@ -22,7 +22,7 @@ Text in Brazilian Portuguese. `**bold**` works in every text. Picture paths are 
   "scenarios": [{
     "id": "MCBDD-4",
     "title": "o que o cenário prova",
-    "type": "E2E",
+    "type": "Automation",
     "given": ["que ..."], "when": ["..."], "then": ["...", "..."],
     "note": "opcional", "test": "opcional: arquivo e nome do teste", "image": "cenarios/MCBDD-4.png"
   }]
