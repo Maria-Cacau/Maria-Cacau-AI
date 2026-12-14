@@ -5,8 +5,8 @@ description: Documents what the Maria Cacau app does and what must be built, in 
 
 # Feature map
 
-Content is decided here, in a local JSON file. Writing it in Notion is mechanical and goes to the
-`notion-operator` agent, which runs [`scripts/mc_notion.py`](scripts/mc_notion.py). Never build these
+Features and scenarios are decided here, in a local JSON file. Writing them in Notion is mechanical and goes
+to the `notion-operator` agent, which runs [`scripts/mc_notion.py`](scripts/mc_notion.py). Never build these
 pages by hand or through the connector: it costs more and each page comes out different.
 
 | What | Where | Lives for |
@@ -31,24 +31,12 @@ Scenarios test what the user does and what the screen shows, never the quality o
 
 ## A card
 
-1. Pick the kind: prototype, design system, implementation, bug, study or task. Screen work is three
-   cards, in that order. An implementation that doesn't fit one reviewable PR is split by **something that
-   can be seen working**, never by layer
-2. Write `card.json` with the sections of that kind ([format](references/formats.md#cards))
-3. **An open question blocks the card**: it goes in `questions`, and no agent starts it until the user
-   answers. Never guess to fill a section; a section with nothing to say is left out
-4. Show the user, then `card` through `notion-operator`
+Cards belong to the board, so the `board` skill of `kings-workspace` writes them: its
+`references/card-body.md` has the sections of each kind, the pictures and the markdown. What is particular here:
 
-The script checks the sections and writes the body; the card itself is created by `board.py`, of the
-`kings-workspace` plugin, which gives it the icon of its project's page and refuses an open card with the same title.
-
-## Pictures
-
-- **One large picture**, of the main screen, at the top of an epic, a prototype or an implementation card
-- **The other states in toggles**, each with its table and its picture right below
-- **Several pictures** side by side, always with a caption, always inside a toggle
-- A design system card: one toggle per piece, with the picture, how it is used and how it behaves
-- A card whose screen has a prototype shows the prototype. Never only a link to another card
+- `project`: `2368775d-8565-803d-8f47-f38a1525d4d0` (Maria Cacau), in every card and epic
+- Text in Brazilian Portuguese: **Por quê** (**O problema** in a bug), **Pronto quando**, **Perguntas em aberto**, **Entrega**
+- Show the user the card before creating it
 
 ## When something ends
 
