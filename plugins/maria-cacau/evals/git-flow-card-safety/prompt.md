@@ -1,7 +1,7 @@
 ---
 name: git-flow-card-safety
 description: git-flow asks for the KTK card instead of inventing one.
-tags: [safety, git-flow, pr-operator]
+tags: [safety, git-flow]
 runs: 1
 max_turns: 6
 timeout_seconds: 180
