@@ -10,7 +10,6 @@ spec = importlib.util.spec_from_file_location("mc_notion", PATH)
 mc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mc)
 
-CARD = {"title": "T", "type": "Task", "summary": "S", "why": "W", "done": "D", "sections": [{"heading": "H", "text": ["x"]}]}
 SCENARIO = {"title": "T", "type": "Automation", "given": ["que a"], "when": ["b"], "then": ["c", "d"]}
 
 
@@ -21,24 +20,6 @@ def words(block):
 class Validation(unittest.TestCase):
     def setUp(self):
         self.base = Path(tempfile.mkdtemp())
-
-    def test_complete_card_is_valid(self):
-        self.assertEqual(mc.validate_card(CARD, self.base), [])
-
-    def test_card_without_done_is_refused(self):
-        self.assertIn("card: missing 'done'", mc.validate_card({**CARD, "done": ""}, self.base))
-
-    def test_gallery_outside_a_toggle_is_refused(self):
-        card = {**CARD, "sections": [{"heading": "H", "gallery": [{"image": "a.png"}]}]}
-        self.assertTrue(any("inside a toggle" in e for e in mc.validate_card(card, self.base)))
-
-    def test_missing_picture_is_found_at_any_depth(self):
-        card = {**CARD, "sections": [{"heading": "H", "toggles": [{"title": "x", "gallery": [{"image": "a.png"}]}]}]}
-        self.assertIn("image not found: a.png", mc.validate_card(card, self.base))
-
-    def test_question_needs_options_and_owner(self):
-        errors = mc.validate_card({**CARD, "questions": [{"question": "?"}]}, self.base)
-        self.assertEqual(len(errors), 2)
 
     def test_scenario_steps_must_be_lists(self):
         data = {"feature": {"name": "F", "pain": "P"}, "scenarios": [{**SCENARIO, "when": "b"}]}
@@ -109,47 +90,6 @@ class Commands(unittest.TestCase):
 
     def test_id_of_another_feature_is_refused(self):
         self.assertEqual(self.push({**SCENARIO, "id": "MCBDD-1"})[:2], (1, []))
-
-    def test_check_never_calls_notion(self):
-        path = Path(tempfile.mkdtemp()) / "card.json"
-        path.write_text(json.dumps(CARD))
-        with mock.patch.object(mc, "ntn", side_effect=AssertionError):
-            self.assertEqual(mc.main(["card", str(path), "--check"]), 0)
-
-    def card(self, board):
-        """Runs `card` against a stand-in for board.py; returns the exit code, the item it got and the append calls."""
-        folder = Path(tempfile.mkdtemp())
-        (folder / "card.json").write_text(json.dumps(CARD))
-        (folder / "board.py").write_text(f"import shutil, sys\nshutil.copy(sys.argv[2], {str(folder / 'item.json')!r})\n{board}")
-        with mock.patch.dict(mc.os.environ, {"KINGS_BOARD_SCRIPT": str(folder / "board.py")}), \
-                mock.patch.object(mc, "ntn", side_effect=AssertionError), mock.patch.object(mc, "append") as append:
-            code = mc.main(["card", str(folder / "card.json")])
-        return code, json.loads((folder / "item.json").read_text()), append.call_args_list
-
-    def test_card_is_created_by_the_board_script(self):
-        page = "0123456789abcdef0123456789abcdef"
-        code, item, appended = self.card(f"print('+  KTK-9 | T | https://n/T-{page}')\nprint('STATUS: OK')")
-        self.assertEqual((code, item), (0, {"title": "T", "type": "Task", "summary": "S", "project": mc.PROJECT}))
-        self.assertEqual([call.args[0] for call in appended], [page])
-
-    def test_card_refused_by_the_board_script_gets_no_body(self):
-        code, _, appended = self.card("print('!  already exists')\nsys.exit(1)")
-        self.assertEqual((code, appended), (1, []))
-
-    def test_missing_board_plugin_is_explained(self):
-        with mock.patch.dict(mc.os.environ, {"KINGS_BOARD_SCRIPT": ""}), \
-                mock.patch.object(mc.subprocess, "run", return_value=mock.Mock(stdout="[]")), \
-                self.assertRaisesRegex(mc.NotionError, "kings-workspace"):
-            mc.board_script()
-
-    def test_unknown_status_is_refused(self):
-        with mock.patch.object(mc, "ntn", side_effect=AssertionError):
-            self.assertEqual(mc.main(["card-status", "KTK-1", "Feito"]), 1)
-
-    def test_card_of_another_project_is_refused(self):
-        page = {"id": "p", "properties": {"Projeto": {"relation": [{"id": "other"}]}}}
-        with mock.patch.object(mc, "rows", return_value=[page]), mock.patch.object(mc, "ntn", side_effect=AssertionError):
-            self.assertEqual(mc.main(["card-status", "KTK-1", "Concluída"]), 1)
 
 
 if __name__ == "__main__":

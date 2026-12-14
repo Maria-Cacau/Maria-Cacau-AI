@@ -2,8 +2,6 @@
 """Keeps the Maria Cacau pages in Notion equal to local files, through the `ntn` CLI.
 
     mc_notion.py push <feature.json> [--only ID,ID] [--force]   features and test scenarios
-    mc_notion.py card <card.json> [--check]                    creates one board card, or only validates it
-    mc_notion.py card-status <KTK-n> "<Status>"                moves one board card
     mc_notion.py scenarios [--feature NAME]                    lists id, status, active, title
 
 `push` creates what has no page yet, rewrites only the sections it owns, and skips what did not
@@ -13,24 +11,16 @@ change. It never touches Status or Ativo of an existing scenario: those belong t
 import argparse
 import hashlib
 import json
-import os
-import re
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
 FEATURES = "4358775d-8565-81bd-9cee-000bffb6a3b6"
 SCENARIOS = "4358775d-8565-81bc-ab48-000bfdd5ae90"
-CARDS = "07cd4c1f-4474-4a3c-a97a-e21ebb2053a7"
-PROJECT = "2368775d-8565-803d-8f47-f38a1525d4d0"
 
 OWNED = {"A dor", "Como funciona", "Regras", "Fluxo completo", "Telas", "Fora do escopo", "Decisões vigentes",
          "Perguntas em aberto", "Fluxo", "Cenário", "Observação", "Teste"}
-CARD_TYPES = ("Task", "Bug", "Spike", "Melhoria", "Ideia", "Apoio", "Ferramenta")
-CARD_STATUS = ("Backlog", "A fazer", "Em análise", "Em andamento", "Pausada", "Code review",
-               "Validação de design", "Validação de QA", "Aprovada", "Concluída", "Descartada")
 
 
 class NotionError(RuntimeError):
@@ -181,21 +171,6 @@ def pending(question):
     return callout("❓", "yellow", "\n".join(lines))
 
 
-def content(base, part):
-    """Blocks of one part of a card or toggle: text, bullets, todo, table, code, image and gallery, in this order."""
-    blocks = [paragraph(*bold(line)) for line in part.get("text", [])]
-    blocks += [{"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": bold(line)}} for line in part.get("bullets", [])]
-    blocks += [{"type": "to_do", "to_do": {"rich_text": bold(item["text"]), "checked": item.get("done", False)}}
-               for item in part.get("todo", [])]
-    if part.get("table"):
-        blocks.append(table(part["table"][0], part["table"][1:]))
-    if part.get("code"):
-        blocks.append({"type": "code", "code": {"language": part.get("language", "python"), "rich_text": [text(part["code"])]}})
-    if part.get("image"):
-        blocks.append(captioned(base, part))
-    return blocks + gallery(base, part.get("gallery", []))
-
-
 def feature_blocks(feature, base):
     blocks = [callout("🎯", "blue", f"**A dor:** {feature['pain']}")]
     if feature.get("how"):
@@ -212,25 +187,6 @@ def feature_blocks(feature, base):
         blocks += [heading("Decisões vigentes"), table(["Decisão", "Por quê", "Data"], feature["decisions"])]
     if feature.get("questions"):
         blocks += [heading("Perguntas em aberto"), *map(pending, feature["questions"])]
-    return blocks
-
-
-def card_blocks(data, base):
-    blocks = [callout("🎯", "blue", f"**{data.get('why_label', 'Por quê')}:** {data['why']}"),
-              callout("✅", "green", f"**Pronto quando:** {data['done']}")]
-    if data.get("context"):
-        blocks.append(paragraph(*bold(data["context"])))
-    for section in data["sections"]:
-        inner = content(base, section)
-        if section.get("toggle"):
-            blocks.append(toggle(section["heading"], inner, as_heading=True))
-            continue
-        blocks += [heading(section["heading"]), *inner]
-        blocks += [toggle(item["title"], content(base, item)) for item in section.get("toggles", [])]
-    if data.get("questions"):
-        blocks += [heading("Perguntas em aberto"), *map(pending, data["questions"])]
-    if data.get("delivery"):
-        blocks += [heading("Entrega"), table(data["delivery"][0], data["delivery"][1:])]
     return blocks
 
 
@@ -306,30 +262,6 @@ def validate(data, base):
     names = [feature.get("flow")] + [s["image"] for s in feature.get("screens", [])]
     names += [s.get("image") for s in data.get("scenarios", [])]
     return errors + [f"image not found: {name}" for name in names if name and not (base / name).is_file()]
-
-
-def pictures(value):
-    if isinstance(value, dict):
-        found = [value["image"]] if isinstance(value.get("image"), str) else []
-        return found + [name for item in value.values() for name in pictures(item)]
-    return [name for item in value for name in pictures(item)] if isinstance(value, list) else []
-
-
-def validate_card(data, base):
-    errors = [f"card: missing '{key}'" for key in ("title", "type", "summary", "why", "done", "sections") if not data.get(key)]
-    if data.get("type") not in CARD_TYPES:
-        errors.append(f"card: type must be one of {', '.join(CARD_TYPES)}")
-    for section in data.get("sections", []):
-        if not section.get("heading") or len(section) < 2:
-            errors.append(f"card: empty section '{section.get('heading', '?')}'")
-        many = [k for k in ("image", "gallery") if section.get(k)]
-        if len(many) > 1:
-            errors.append(f"{section['heading']}: one large picture or a gallery in a toggle, not both")
-        if section.get("gallery") and not section.get("toggle"):
-            errors.append(f"{section['heading']}: a gallery goes inside a toggle")
-    for question in data.get("questions", []):
-        errors += [f"question: missing '{key}'" for key in ("question", "options", "owner") if not question.get(key)]
-    return errors + [f"image not found: {name}" for name in pictures(data) if not (base / name).is_file()]
 
 
 def title_of(page, column):
@@ -415,74 +347,6 @@ def push(file, only, force):
     print(page["url"])
 
 
-def board_card(number):
-    found = rows(CARDS, {"property": "ID", "unique_id": {"equals": int(str(number).upper().removeprefix("KTK-"))}})
-    if len(found) != 1:
-        raise NotionError(f"{number}: {len(found)} cards found")
-    if PROJECT not in [r["id"] for r in found[0]["properties"]["Projeto"]["relation"]]:
-        raise NotionError(f"{number} is not a Maria Cacau card")
-    return found[0]
-
-
-def board_script():
-    """board.py of the kings-workspace plugin: the one place that creates a board card."""
-    if os.environ.get("KINGS_BOARD_SCRIPT"):
-        return Path(os.environ["KINGS_BOARD_SCRIPT"])
-    listed = subprocess.run(["claude", "plugin", "list", "--json"], stdin=subprocess.DEVNULL, capture_output=True,
-                            text=True, timeout=60)
-    for plugin in json.loads(listed.stdout or "[]"):
-        if plugin["id"].startswith("kings-workspace@") and plugin.get("enabled"):
-            script = Path(plugin.get("readFromFolder") or plugin["installPath"]) / "skills/board/scripts/board.py"
-            if script.is_file():
-                return script
-    raise NotionError("cards are created by the kings-workspace plugin, which is not installed: "
-                      "claude plugin install kings-workspace@kingsai")
-
-
-def create_item(item):
-    """Creates the card with board.py and returns its page id."""
-    profile = os.environ.get("KINGS_BOARD_FILE") or str(Path.home() / ".kings-ai/board/board.json")
-    with tempfile.TemporaryDirectory() as folder:
-        file = Path(folder) / "item.json"
-        file.write_text(json.dumps(item, ensure_ascii=False), encoding="utf-8")
-        try:
-            result = subprocess.run([sys.executable, str(board_script()), "item", str(file)], stdin=subprocess.DEVNULL,
-                                    env={**os.environ, "KINGS_BOARD_FILE": profile}, capture_output=True, text=True, timeout=300)
-        except subprocess.TimeoutExpired:
-            raise NotionError("board.py: no answer in 300 s; the card may exist already")
-    created = re.search(r"^\+  .*?([0-9a-f]{32})$", result.stdout, re.M)
-    if result.returncode or not created:
-        raise NotionError((result.stdout + result.stderr).strip())
-    print(created[0])
-    return created[1]
-
-
-def card(file, check):
-    path = Path(file)
-    data, base = json.loads(path.read_text(encoding="utf-8")), path.parent
-    errors = validate_card(data, base)
-    if errors:
-        raise NotionError("\n".join(errors))
-    blocks = card_blocks(data, base)
-    if data.get("questions"):
-        print(f"!  {len(data['questions'])} open question(s): not ready for an agent")
-    if check:
-        return
-    item = {key: data[key] for key in ("title", "type", "summary", "priority") if data.get(key)}
-    if data.get("parent"):
-        board_card(data["parent"])
-        item["parent"] = data["parent"]
-    append(create_item({**item, "project": PROJECT}), blocks)
-
-
-def card_status(number, status):
-    if status not in CARD_STATUS:
-        raise NotionError(f"unknown status '{status}'. Use one of: {', '.join(CARD_STATUS)}")
-    found = board_card(number)
-    ntn(f"/v1/pages/{found['id']}", {"properties": {"Status": {"status": {"name": status}}}}, "PATCH")
-    print(f"~  {number} {title_of(found, 'Nome')} -> {status}")
-
-
 def list_scenarios(feature):
     names = {p["id"]: title_of(p, "Feature") for p in rows(FEATURES)}
     for page in sorted(rows(SCENARIOS), key=lambda p: p["properties"]["ID"]["unique_id"]["number"]):
@@ -501,21 +365,11 @@ def main(argv=None):
     one.add_argument("file")
     one.add_argument("--only", default="")
     one.add_argument("--force", action="store_true")
-    one = commands.add_parser("card")
-    one.add_argument("file")
-    one.add_argument("--check", action="store_true")
-    one = commands.add_parser("card-status")
-    one.add_argument("number")
-    one.add_argument("status")
     commands.add_parser("scenarios").add_argument("--feature")
     args = parser.parse_args(argv)
     try:
         if args.command == "push":
             push(args.file, {i for i in args.only.split(",") if i}, args.force)
-        elif args.command == "card":
-            card(args.file, args.check)
-        elif args.command == "card-status":
-            card_status(args.number, args.status)
         else:
             list_scenarios(args.feature)
     except (NotionError, OSError, ValueError) as error:
