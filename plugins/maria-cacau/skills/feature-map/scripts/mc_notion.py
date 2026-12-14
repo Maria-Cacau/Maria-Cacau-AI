@@ -3,7 +3,6 @@
 
     mc_notion.py push <feature.json> [--only ID,ID] [--force]   features and test scenarios
     mc_notion.py card <card.json> [--check]                    creates one board card, or only validates it
-    mc_notion.py card-status <KTK-n> "<Status>"                moves one board card
     mc_notion.py scenarios [--feature NAME]                    lists id, status, active, title
 
 `push` creates what has no page yet, rewrites only the sections it owns, and skips what did not
@@ -28,10 +27,6 @@ PROJECT = "2368775d-8565-803d-8f47-f38a1525d4d0"
 
 OWNED = {"A dor", "Como funciona", "Regras", "Fluxo completo", "Telas", "Fora do escopo", "Decisões vigentes",
          "Perguntas em aberto", "Fluxo", "Cenário", "Observação", "Teste"}
-CARD_TYPES = ("Task", "Bug", "Spike", "Melhoria", "Ideia", "Apoio", "Ferramenta")
-CARD_STATUS = ("Backlog", "A fazer", "Em análise", "Em andamento", "Pausada", "Code review",
-               "Validação de design", "Validação de QA", "Aprovada", "Concluída", "Entregue",
-               "Descartada")
 
 
 class NotionError(RuntimeError):
@@ -318,8 +313,6 @@ def pictures(value):
 
 def validate_card(data, base):
     errors = [f"card: missing '{key}'" for key in ("title", "type", "summary", "why", "done", "sections") if not data.get(key)]
-    if data.get("type") not in CARD_TYPES:
-        errors.append(f"card: type must be one of {', '.join(CARD_TYPES)}")
     for section in data.get("sections", []):
         if not section.get("heading") or len(section) < 2:
             errors.append(f"card: empty section '{section.get('heading', '?')}'")
@@ -476,14 +469,6 @@ def card(file, check):
     append(create_item({**item, "project": PROJECT}), blocks)
 
 
-def card_status(number, status):
-    if status not in CARD_STATUS:
-        raise NotionError(f"unknown status '{status}'. Use one of: {', '.join(CARD_STATUS)}")
-    found = board_card(number)
-    ntn(f"/v1/pages/{found['id']}", {"properties": {"Status": {"status": {"name": status}}}}, "PATCH")
-    print(f"~  {number} {title_of(found, 'Nome')} -> {status}")
-
-
 def list_scenarios(feature):
     names = {p["id"]: title_of(p, "Feature") for p in rows(FEATURES)}
     for page in sorted(rows(SCENARIOS), key=lambda p: p["properties"]["ID"]["unique_id"]["number"]):
@@ -505,9 +490,6 @@ def main(argv=None):
     one = commands.add_parser("card")
     one.add_argument("file")
     one.add_argument("--check", action="store_true")
-    one = commands.add_parser("card-status")
-    one.add_argument("number")
-    one.add_argument("status")
     commands.add_parser("scenarios").add_argument("--feature")
     args = parser.parse_args(argv)
     try:
@@ -515,8 +497,6 @@ def main(argv=None):
             push(args.file, {i for i in args.only.split(",") if i}, args.force)
         elif args.command == "card":
             card(args.file, args.check)
-        elif args.command == "card-status":
-            card_status(args.number, args.status)
         else:
             list_scenarios(args.feature)
     except (NotionError, OSError, ValueError) as error:
