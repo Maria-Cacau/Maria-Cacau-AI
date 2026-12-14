@@ -29,6 +29,8 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 | Skill | [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would, through the driver of Maria-Cacau-App: try a change, reproduce a bug, check real data, record the evidence |
 | Skill | [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Features, test scenarios and board cards in Notion, always in the same format: what goes in each, how pictures are laid out, what blocks a card |
 | Skill | [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Python unit tests end to end: writers in parallel, an independent review as the gate, PR and merge |
+| Skill | [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Map of the Python rules in Maria-Cacau-Docs and the DS wiki: what to read per task, what to check before handing code over |
+| Skill | [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | From approved card to merged PR: plan, worktree, subagent writing, checks, stacked PRs, evidence, wiki branch, merge |
 | Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits, audits or merges (after the user's ok) one PR with values already approved (Haiku) |
 | Agent | [evidence-writer](plugins/maria-cacau/agents/evidence-writer.md) | Creates the EVD page from the "Evidência Maria Cacau" template with `ntn`, uploads the images, reads it back (Haiku) |
 | Agent | [unit-test-writer](plugins/maria-cacau/agents/unit-test-writer.md) | Writes the unit tests of one front and proves each one by breaking the rule it covers (Sonnet) |
