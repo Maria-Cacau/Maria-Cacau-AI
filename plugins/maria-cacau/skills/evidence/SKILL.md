@@ -1,22 +1,15 @@
 ---
 name: evidence
-description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, gets the user's ok on them, and creates the EVD page in the [Kings] Evidências Notion database through the evidence-writer agent. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR", "put this screenshot in the PR". Real customer data never goes into an evidence page or a PR, not even when the user asks: the screenshot is redone with made-up data. Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
+description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, and says what its EVD page has in particular; the steps are in the pr-evidence skill of kings-workspace. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR", "put this screenshot in the PR". Real customer data never goes into an evidence page or a PR, not even when the user asks: the screenshot is redone with made-up data. Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
 ---
 
 # Evidence of a Maria Cacau PR
 
-The flow the user wants: **you produce the evidence, the user reviews the PR and the evidence
-separately**, then approves the evidence in Notion, which turns the PR's `pre-merge` check green.
+The steps are the ones of the `pr-evidence` skill of `kings-workspace` (KingsAI): capture, look at every image,
+publish the page directly, and the user reviews and approves it there. Here is how this app is captured and what
+its pages have in particular.
 
-| Step | Who |
-|---|---|
-| Render the images | You (main session), with the helper below |
-| Look at every image yourself, then send them to the user (`SendUserFile`) | You. **Nothing is published before the user's ok on the images** |
-| Create the EVD page | `evidence-writer` agent |
-| Link it in the PR (`## Evidências`) | `git-flow` skill |
-| Set the EVD to **Aprovada** | **Only the user** |
-
-## 1. Render
+## Render
 
 **A change in the app's screens or behaviour** is recorded by using the app: the
 [app-driver](../app-driver/SKILL.md) skill takes the images, the GIFs and the before and after, with
@@ -61,29 +54,10 @@ Known quirks:
 - The mono font (Cascadia Code) does not exist offscreen and falls back to sans: say so on the page
   when the component uses it.
 
-## 2. The user's ok
+## The page
 
-Look at each image (Read it), fix what's wrong, then send them all with `SendUserFile` with one line
-each saying what it shows. Wait for the ok. A change asked → render again.
-
-This step is never skipped, even when the user asks to publish right away without seeing the
-images: say the page is only created after their ok on the images, send them, and wait.
-
-## 3. The page
-
-Hand it to `evidence-writer` with every value resolved:
-
-- `TITLE`: Portuguese, `<Component> — <what it shows>` (e.g. `DS Status Bar — rodapé com status`)
-- `CARD`: the card's Notion page id
-- `SECTIONS`: a JSON file, a list of `{"heading": "...", "text": "...", "images": ["/abs/path.png"]}`
-  (`heading` and `text` optional; text in Portuguese)
-
-It creates the page from the database template **Evidência Maria Cacau** (it carries the Maria
-Cacau icon), and returns the EVD id and link. Then link it in the PR as `[EVD-<n>](<link>)`.
-
-## Notion facts
-
-- Database **[Kings] Evidências**, data source `4328775d-8565-8116-b46a-000bc84f5010`.
-- Template **Evidência Maria Cacau**: listed by `ntn api v1/data_sources/<data source>/templates`.
-- Columns: `Nome` (title), `Status` (Pendente / Aprovada / Não aprovada), `Card` (relation),
-  `PR` (URL, filled by the `pre-merge` check), `GitHub` (relation, set by the user by hand).
+- `title` in Portuguese: `<Component> — <what it shows>` (e.g. `DS Status Bar — rodapé com status`); the body too
+- `item`: the `KTK-<n>` of the PR
+- The link goes in the PR under `## Evidências`, as `[EVD-<n>](<link>)`
+- The base, its columns and statuses are in the board profile (`KINGS_BOARD`). The user's **Aprovada** turns the
+  PR's evidence check green; the check itself fills the `PR` column
