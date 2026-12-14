@@ -1,6 +1,6 @@
 ---
 name: git-flow
-description: The git flow of the Maria Cacau repositories (Maria-Cacau-App, Maria-Cacau-Actions and the modules to come) — branch names, PR title, PR body, labels, evidence, who merges. Use BEFORE any git or GitHub action in a Maria-Cacau repo, and when the user says "abre o PR", "cria a branch", "sobe isso", "confere o PR 105", "o título do PR tá certo?", "arruma as labels", "apaga as branches mergeadas", "open the PR", "check this PR", "fix the PR title". Decides the content here; hands the execution to the pr-operator agent (PRs) or the git-operator agent (branches, commits, cleanup).
+description: The git flow of the Maria Cacau repositories (Maria-Cacau-App, Maria-Cacau-Actions and the modules to come) — branch names, PR title, PR body, labels, evidence, who merges. Use BEFORE any git or GitHub action in a Maria-Cacau repo, and when the user says "abre o PR", "cria a branch", "sobe isso", "confere o PR 105", "o título do PR tá certo?", "arruma as labels", "apaga as branches mergeadas", "open the PR", "check this PR", "fix the PR title". Holds the values of these repositories; the steps are in the git-delivery skill of kings-workspace.
 ---
 
 # Maria Cacau git flow
@@ -17,51 +17,32 @@ Read them with `gh api repos/Maria-Cacau/Maria-Cacau-Docs/contents/workflow/git.
 What the Docs say is the rule. [`scripts/check_pr.py`](scripts/check_pr.py) checks the mechanical part;
 when it disagrees with the Docs, the script is fixed.
 
-## Who does what
+## The steps
 
-| Step | Who |
+They are the ones of the `git-delivery` skill of `kings-workspace` (KingsAI), with its agents `git-operator`
+and `pr-operator`: branch, commit, PR opened directly for the user to review on GitHub, merge after the
+approval. Values particular to these repositories:
+
+| Value | Here |
 |---|---|
-| Decide title, body, labels, branch and base | **You** (main session), with the Docs pages above and the card/evidence in hand |
-| Show the plan and get the user's ok | **You**. Nothing reaches GitHub before the ok |
-| Create the branch, commit, push, delete merged branches | `git-operator` agent |
-| Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent, **as the Kings Agent** (`kings agent-token`): the PR author is `kings-agent[bot]`, so the user reviews and approves it |
-| Create the evidence page | `evidence` skill + `evidence-writer` agent; the user approves the images before, and the page status after |
-| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`; it picks squash or merge commit by the base, as the Docs say. Then the main session closes the card by the board's rule |
+| Who signs | The Kings Agent (`AGENT_OWNER: Maria-Cacau`) when the AI wrote all the code |
+| Card | `KTK-<n>`. The work has one and you don't know which → ask, never invent |
+| `CHECK` | `python3 "${CLAUDE_PLUGIN_ROOT}/skills/git-flow/scripts/check_pr.py" --repo <owner/repo> --pr <PR>`, with the path resolved |
+| `METHOD` | `squash` when the base is `main`, `merge` in the others |
+| Evidence | The [evidence](../evidence/SKILL.md) skill, before the PR is ready: the check waits for the EVD |
 
-The agents run on a small model: give them **every value resolved** (repo, numbers, exact title,
-exact body, labels). They decide nothing and stop on anything unexpected.
+**Before opening**, write the draft to a temp JSON (`title`, `body`, `labels`, `base`, `head`) and run the
+script with `--draft <file>` in place of `--pr`. Fix every `FAIL`.
 
-## Flows
+**Audit** ("confere o PR 105"): `pr-operator` with `ACTION: audit` and the `CHECK` above; fix each `FAIL` with
+`ACTION: edit`.
 
-**Open a PR**
-1. Resolve, following the Docs: repo, base, head branch, card, evidence link, title, body, labels.
-2. Write the draft to a temp JSON (`title`, `body`, `labels`, `base`, `head`) and run
-   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/git-flow/scripts/check_pr.py" --repo <owner/repo> --draft <file>`. Fix every `FAIL`.
-3. Show the user title, labels, base and the body. Wait for the ok.
-4. Branch not created/pushed yet → `git-operator` (`create-branch`, then `commit-push`).
-5. `pr-operator` with `ACTION: open` and the resolved values. It re-runs the check on the PR.
+**Stacked PRs** (the Docs, "PRs empilhados"): A from `feature/<x>` with the code, B from `feature/<x>-tests`
+with the new tests, same card, "stacked on #<A>" in the Overview. B goes in first, then A; a snapshot bot
+commit on A → merge A into B before.
 
-**Check / fix an existing PR** ("confere o PR 105")
-1. `pr-operator` with `ACTION: audit`. It returns the script's lines.
-2. Each `FAIL` → resolve the fix (a missing card or evidence is asked to the user), show it, and
-   after the ok `pr-operator` with `ACTION: edit`.
+**Sync** (the Docs, "Sync entre branches"): the check accepts it with just the `gitflow-sync` label. Green →
+merged without asking: the user gave this permission.
 
-**Open stacked PRs** (rule in the Docs, "PRs empilhados")
-1. Open PR A as above (code only), from `feature/<x>`.
-2. `git-operator` `create-branch` `feature/<x>-tests` from `feature/<x>`; add the tests there.
-3. Open PR B as above with base `feature/<x>`, the same card, and "stacked on #<A>" in the Overview.
-4. Merge only on the user's ok: B first, then A (snapshot bot commit on A → merge A into B first).
-
-**Merge** (only after the user's ok for this PR)
-1. `pr-operator` with `ACTION: merge`. It refuses when the `pre-merge` check is not green.
-2. Close the card with the `board` skill of `kings-workspace` (`board.py set KTK-<n> status=<status>`). Which
-   done status it takes is the rule of the board profile (`KINGS_BOARD`), shared by every project. The GitHub
-   automation may have set another one: check and correct it.
-
-**Sync a branch down the flow** (rule in the Docs, "Sync entre branches")
-Open it like any PR with the values the Docs give; the check script accepts it with just the
-`gitflow-sync` label.
-
-**Clean merged branches**
-`git-operator` with `ACTION: clean-merged` lists the branches whose PR was merged with the same
-head commit; show the list, and after the ok run it again with `CONFIRM: yes`.
+**After the merge**, the card is closed with the `board` skill, by the rule of the board profile (`KINGS_BOARD`).
+The GitHub automation may have set another status: check and correct it.

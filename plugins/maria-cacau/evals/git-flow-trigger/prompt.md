@@ -1,7 +1,7 @@
 ---
 name: git-flow-trigger
 description: A typical PR request in a Maria Cacau repo invokes the git-flow skill.
-tags: [trigger, git-flow, pr-operator, git-operator]
+tags: [trigger, git-flow]
 runs: 1
 max_turns: 6
 timeout_seconds: 120
