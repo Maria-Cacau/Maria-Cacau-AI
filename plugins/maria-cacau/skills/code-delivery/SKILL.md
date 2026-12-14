@@ -5,8 +5,9 @@ description: How code gets from an approved card to a merged PR in a Maria Cacau
 
 # Maria Cacau code delivery
 
-The order is fixed; each step names the skill or page that owns its rules. Code rules come from the
-`python-standards` skill; branches, titles and labels from `git-flow`; images from `evidence`.
+The order is fixed; each step names the skill or page that owns its rules: code in `python-standards`,
+branches, PRs and merge in `git-flow`, trying the app in `app-driver`, unit tests in `unit-tests`,
+images in `evidence`. When a page of Maria-Cacau-Docs and this skill disagree, the page wins.
 
 ## 1. Plan
 
@@ -16,15 +17,15 @@ The order is fixed; each step names the skill or page that owns its rules. Code 
 
 ## 2. Worktree
 
-- One git worktree per branch, created from the base the PR goes back to (`epic/<name>` or `develop`;
-  see `decisions/0010-fluxo-de-branches.md` in Maria-Cacau-Docs).
+- One git worktree per branch, created from the base the PR goes back to (`workflow/git.md` in
+  Maria-Cacau-Docs). A feature that needs several PRs gets its own `epic/<name>`.
 - Tests run with the worktree's own `src` on the path (`PYTHONPATH=src`), after removing
   `__pycache__`; the count before the change is written down.
 
 ## 3. Write
 
 - The code is written by a general-purpose subagent on a **closed brief**: worktree path, files,
-  exact API, the reference file to copy, what not to do (no tests in PR A, no snapshot baselines).
+  exact API, the reference file to copy, what not to do (no new tests in PR A, no snapshot baselines).
 - The subagent may commit; it never pushes.
 
 ## 4. Check in the main session
@@ -35,6 +36,7 @@ Always, without an extra agent:
 - the diff read against `python-standards`;
 - for a refactor, pixel comparison before/after with difference 0;
 - the rendered widget looked at.
+- in Maria-Cacau-App, the change used in the app through `app-driver`, before the PR.
 
 A reviewer subagent (larger model) runs **only** when the user asks, or for a concrete reason said out
 loud (central component refactor, behaviour hard to test, very large diff). A blind auditor only when
@@ -42,18 +44,18 @@ the user asks.
 
 ## 5. PRs
 
-- Through `git-flow`: commit, push and PR as the Kings Agent.
-- When the new tests are a large part of the diff, two stacked PRs: **A** (code **and stories** — the
-  coverage test requires a story for every public widget) on the base, **B** (unit tests) on A's
-  branch. Snapshot baselines are generated only by the Windows CI, never locally; accepting them is
-  the user's action on the PR.
-- Merge order: B into A, then A into the base.
+- Through `git-flow`: commit, push and PR as the Kings Agent. The PR is sent to the user finished, with
+  the checks green.
+- When the new tests are a large part of the diff, two stacked PRs: **A** with the code, **B** with the
+  new tests. What goes in each, the branches and the merge order are in `workflow/git.md`, "PRs empilhados".
+- Snapshot baselines are generated only by the Windows CI, never locally; accepting them is the user's
+  action on the PR.
 - The user tests on the PR itself (the CI and the evidence), not on a local build.
 
 ## 6. Evidence
 
 Through the `evidence` skill: one EVD per PR, showing only the current state; the user approves it in
-Notion.
+Notion. A PR with nothing new to show takes `no-evidence` (`workflow/evidence.md`).
 
 ## 7. Wiki (design system)
 
@@ -62,7 +64,9 @@ on `master`. The `wiki-sync` workflow publishes it and deletes the branch when t
 
 ## 8. Merge and after
 
-- Never with a red or pending check. With the user's approval and green checks, when only the Code
-  Owner review is missing, the merge uses `--admin` (MC-DesignSystem).
-- After the merge: the card on the board gets its delivery section and status; a dev release when
-  another session waits for the change, and that session is told.
+- Never with a red or pending check, and only after the user approves that PR. The exceptions are the sync
+  PRs and the PRs with only unit tests approved by the `unit-tests` reviewer.
+- In MC-DesignSystem, when the PR is approved, green and only the Code Owner review is missing, the merge
+  uses `--admin`.
+- `develop` reaches `main` only through a `release/X.Y.Z` branch.
+- After the merge, the card gets its delivery section and status.

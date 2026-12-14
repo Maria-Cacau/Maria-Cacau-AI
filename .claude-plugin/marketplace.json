@@ -11,7 +11,7 @@
     {
       "name": "maria-cacau",
       "source": "./plugins/maria-cacau",
-      "description": "Git flow of the Maria Cacau repositories: branch names, PR titles, PR body, labels and evidence, with agents that open, fix and audit PRs and handle branches"
+      "description": "Git flow of the Maria Cacau repositories: branch names, PR titles, PR body, labels and evidence, with agents that open, fix and audit PRs and handle branches; features, test scenarios and board cards in Notion"
     }
   ]
 }
