@@ -26,7 +26,7 @@ when it disagrees with the Docs, the script is fixed.
 | Create the branch, commit, push, delete merged branches | `git-operator` agent |
 | Open the PR, edit title/body/labels, audit a PR | `pr-operator` agent, **as the Kings Agent** (`kings agent-token`): the PR author is `kings-agent[bot]`, so the user reviews and approves it |
 | Create the evidence page | `evidence` skill + `evidence-writer` agent; the user approves the images before, and the page status after |
-| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`; it picks squash or merge commit by the base, as the Docs say. Then the main session moves the card to **Concluída** |
+| Merge a PR | **Only after the user's explicit ok for that PR** (commits and pushes need no ok). `pr-operator` with `ACTION: merge`; it picks squash or merge commit by the base, as the Docs say. Then the main session closes the card by the board's rule |
 
 The agents run on a small model: give them **every value resolved** (repo, numbers, exact title,
 exact body, labels). They decide nothing and stop on anything unexpected.
@@ -54,8 +54,9 @@ exact body, labels). They decide nothing and stop on anything unexpected.
 
 **Merge** (only after the user's ok for this PR)
 1. `pr-operator` with `ACTION: merge`. It refuses when the `pre-merge` check is not green.
-2. Move the card to **Concluída** in Notion (the GitHub automation does not always do it):
-   `ntn api v1/pages/<card id> -X PATCH -d '{"properties":{"Status":{"status":{"name":"Concluída"}}}}'`.
+2. Close the card with the `board` skill of `kings-workspace` (`board.py set KTK-<n> status=<status>`). Which
+   done status it takes is the rule of the board profile (`KINGS_BOARD`), shared by every project. The GitHub
+   automation may have set another one: check and correct it.
 
 **Sync a branch down the flow** (rule in the Docs, "Sync entre branches")
 Open it like any PR with the values the Docs give; the check script accepts it with just the

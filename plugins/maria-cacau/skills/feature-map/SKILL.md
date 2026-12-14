@@ -52,5 +52,6 @@ The script checks the sections and writes the body; the card itself is created b
 
 ## When something ends
 
-Card done → its delivery table is filled (PR and evidence) **before** Concluída. Epic done → the rules
+Card done → its delivery table is filled (PR and evidence) **before** it is closed;
+which done status it takes is the rule of the board profile (`KINGS_BOARD`). Epic done → the rules
 that changed go to the feature page, in the same conversation.

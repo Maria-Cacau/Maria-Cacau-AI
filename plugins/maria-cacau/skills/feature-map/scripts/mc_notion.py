@@ -30,7 +30,8 @@ OWNED = {"A dor", "Como funciona", "Regras", "Fluxo completo", "Telas", "Fora do
          "Perguntas em aberto", "Fluxo", "Cenário", "Observação", "Teste"}
 CARD_TYPES = ("Task", "Bug", "Spike", "Melhoria", "Ideia", "Apoio", "Ferramenta")
 CARD_STATUS = ("Backlog", "A fazer", "Em análise", "Em andamento", "Pausada", "Code review",
-               "Validação de design", "Validação de QA", "Aprovada", "Concluída", "Descartada")
+               "Validação de design", "Validação de QA", "Aprovada", "Concluída", "Entregue",
+               "Descartada")
 
 
 class NotionError(RuntimeError):

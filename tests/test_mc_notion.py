@@ -146,6 +146,14 @@ class Commands(unittest.TestCase):
         with mock.patch.object(mc, "ntn", side_effect=AssertionError):
             self.assertEqual(mc.main(["card-status", "KTK-1", "Feito"]), 1)
 
+    def test_delivered_status_is_accepted(self):
+        page = {"id": "p", "properties": {"Projeto": {"relation": [{"id": mc.PROJECT}]},
+                                          "ID": {"unique_id": {"prefix": "KTK", "number": 1}},
+                                          "Nome": {"title": [{"plain_text": "T"}]}}}
+        with mock.patch.object(mc, "rows", return_value=[page]), mock.patch.object(mc, "ntn") as ntn:
+            self.assertEqual(mc.main(["card-status", "KTK-1", "Entregue"]), 0)
+        self.assertEqual(ntn.call_args.args[1], {"properties": {"Status": {"status": {"name": "Entregue"}}}})
+
     def test_card_of_another_project_is_refused(self):
         page = {"id": "p", "properties": {"Projeto": {"relation": [{"id": "other"}]}}}
         with mock.patch.object(mc, "rows", return_value=[page]), mock.patch.object(mc, "ntn", side_effect=AssertionError):
