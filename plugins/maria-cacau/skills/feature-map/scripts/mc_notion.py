@@ -13,9 +13,11 @@ change. It never touches Status or Ativo of an existing scenario: those belong t
 import argparse
 import hashlib
 import json
+import mimetypes
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 FEATURES = "4358775d-8565-81bd-9cee-000bffb6a3b6"
@@ -421,6 +423,26 @@ def board_card(number):
     return found[0]
 
 
+def project_icon(project):
+    """The icon of the project's page, ready for a new page. An uploaded image has a temporary URL: upload it again."""
+    icon = ntn(f"/v1/pages/{project}").get("icon") if project else None
+    if not icon:
+        return None
+    kind = icon["type"]
+    if kind == "custom_emoji":
+        return {"type": kind, kind: {"id": icon[kind]["id"]}}
+    if kind != "file":
+        return {"type": kind, kind: icon[kind]}
+    try:
+        with urllib.request.urlopen(icon["file"]["url"], timeout=60) as answer:
+            image, mime = answer.read(), answer.headers.get_content_type()
+        result = subprocess.run(["ntn", "files", "create", "--filename", "icon" + (mimetypes.guess_extension(mime) or ".png"),
+                                 "--content-type", mime, "--json"], input=image, capture_output=True, timeout=180)
+        return {"type": "file_upload", "file_upload": {"id": json.loads(result.stdout)["id"]}}
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        raise NotionError(f"could not copy the project's icon, nothing was created: {error}")
+
+
 def card(file, check):
     path = Path(file)
     data, base = json.loads(path.read_text(encoding="utf-8")), path.parent
@@ -437,7 +459,9 @@ def card(file, check):
                   "Prioridade": {"select": {"name": data.get("priority", "Média")}}, "Status": {"status": {"name": "Backlog"}}}
     if data.get("parent"):
         properties["Parent item"] = relation(board_card(data["parent"])["id"])
-    page = ntn("/v1/pages", {"parent": {"type": "data_source_id", "data_source_id": CARDS}, "properties": properties})
+    icon = project_icon(PROJECT)
+    page = ntn("/v1/pages", {"parent": {"type": "data_source_id", "data_source_id": CARDS}, "properties": properties,
+                             **({"icon": icon} if icon else {})})
     append(page["id"], blocks)
     print(f"+  {number_of(page)} {data['title']}\n{page['url']}")
 

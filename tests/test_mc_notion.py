@@ -116,6 +116,16 @@ class Commands(unittest.TestCase):
         with mock.patch.object(mc, "ntn", side_effect=AssertionError):
             self.assertEqual(mc.main(["card", str(path), "--check"]), 0)
 
+    def test_card_takes_the_icon_of_the_project(self):
+        path = Path(tempfile.mkdtemp()) / "card.json"
+        path.write_text(json.dumps(CARD))
+        project = {"icon": {"type": "custom_emoji", "custom_emoji": {"id": "e1", "name": "logo", "url": "https://n/e1"}}}
+        page = {"id": "c", "url": "", "properties": {"ID": {"unique_id": {"prefix": "KTK", "number": 1}}}}
+        with mock.patch.object(mc, "ntn", side_effect=[project, page]) as ntn, mock.patch.object(mc, "append"):
+            self.assertEqual(mc.main(["card", str(path)]), 0)
+        self.assertEqual(ntn.call_args_list[0].args, (f"/v1/pages/{mc.PROJECT}",))
+        self.assertEqual(ntn.call_args.args[1]["icon"], {"type": "custom_emoji", "custom_emoji": {"id": "e1"}})
+
     def test_unknown_status_is_refused(self):
         with mock.patch.object(mc, "ntn", side_effect=AssertionError):
             self.assertEqual(mc.main(["card-status", "KTK-1", "Feito"]), 1)
