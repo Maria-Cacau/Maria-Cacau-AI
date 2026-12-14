@@ -26,6 +26,7 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 |---|---|---|
 | Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence, who merges. Decides the content and hands the execution to the agents |
 | Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff), gets the user's ok, and has the EVD page created |
+| Skill | [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would, through the driver of Maria-Cacau-App: try a change, reproduce a bug, check real data, record the evidence |
 | Skill | [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Features, test scenarios and board cards in Notion, always in the same format: what goes in each, how pictures are laid out, what blocks a card |
 | Skill | [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Python unit tests end to end: writers in parallel, an independent review as the gate, PR and merge |
 | Agent | [pr-operator](plugins/maria-cacau/agents/pr-operator.md) | Opens, edits, audits or merges (after the user's ok) one PR with values already approved (Haiku) |
