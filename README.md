@@ -25,13 +25,12 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 | Kind | Name | What it does |
 |---|---|---|
 | Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence. The steps and the agents are the ones of `git-delivery`, in KingsAI |
-| Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff), gets the user's ok, and has the EVD page created |
+| Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff) and says what an EVD has in particular. The steps and the page are the ones of `pr-evidence`, in KingsAI |
 | Skill | [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would, through the driver of Maria-Cacau-App: try a change, reproduce a bug, check real data, record the evidence |
 | Skill | [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Features and test scenarios in Notion, always in the same format; cards go through the `board` skill of KingsAI |
 | Skill | [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Python unit tests end to end: writers in parallel, an independent review as the gate, PR and merge |
 | Skill | [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Map of the Python rules in Maria-Cacau-Docs and the DS wiki: what to read per task, what to check before handing code over |
 | Skill | [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | From approved card to merged PR: plan, worktree, subagent writing, checks, stacked PRs, evidence, wiki branch, merge |
-| Agent | [evidence-writer](plugins/maria-cacau/agents/evidence-writer.md) | Creates the EVD page from the "Evidência Maria Cacau" template with `ntn`, uploads the images, reads it back (Haiku) |
 | Agent | [unit-test-writer](plugins/maria-cacau/agents/unit-test-writer.md) | Writes the unit tests of one front and proves each one by breaking the rule it covers (Sonnet) |
 | Agent | [unit-test-reviewer](plugins/maria-cacau/agents/unit-test-reviewer.md) | Independent gate of unit test PRs: mutates the app code and refuses tests that don't notice (Sonnet) |
 | Agent | [scenario-analyst](plugins/maria-cacau/agents/scenario-analyst.md) | Proposes test scenarios from the problem and the rules, without seeing the code (Sonnet) |
@@ -52,7 +51,7 @@ claude plugin marketplace add Maria-Cacau/Maria-Cacau-AI
 claude plugin install maria-cacau@maria-cacau-ai --scope user
 ```
 
-Board cards, branches and pull requests go through the `kings-workspace` plugin of
+Board cards, branches, pull requests and evidence pages go through the `kings-workspace` plugin of
 [KingsAI](https://github.com/Kings-Platform/KingsAI), which must be installed too.
 
 ```bash

@@ -1,7 +1,7 @@
 ---
 name: evidence-trigger
 description: A request for a PR's evidence invokes the evidence skill.
-tags: [trigger, evidence, evidence-writer]
+tags: [trigger, evidence]
 runs: 1
 max_turns: 6
 timeout_seconds: 120
