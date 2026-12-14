@@ -13,8 +13,11 @@ change. It never touches Status or Ativo of an existing scenario: those belong t
 import argparse
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -421,6 +424,39 @@ def board_card(number):
     return found[0]
 
 
+def board_script():
+    """board.py of the kings-workspace plugin: the one place that creates a board card."""
+    if os.environ.get("KINGS_BOARD_SCRIPT"):
+        return Path(os.environ["KINGS_BOARD_SCRIPT"])
+    listed = subprocess.run(["claude", "plugin", "list", "--json"], stdin=subprocess.DEVNULL, capture_output=True,
+                            text=True, timeout=60)
+    for plugin in json.loads(listed.stdout or "[]"):
+        if plugin["id"].startswith("kings-workspace@") and plugin.get("enabled"):
+            script = Path(plugin.get("readFromFolder") or plugin["installPath"]) / "skills/board/scripts/board.py"
+            if script.is_file():
+                return script
+    raise NotionError("cards are created by the kings-workspace plugin, which is not installed: "
+                      "claude plugin install kings-workspace@kingsai")
+
+
+def create_item(item):
+    """Creates the card with board.py and returns its page id."""
+    profile = os.environ.get("KINGS_BOARD_FILE") or str(Path.home() / ".kings-ai/board/board.json")
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "item.json"
+        file.write_text(json.dumps(item, ensure_ascii=False), encoding="utf-8")
+        try:
+            result = subprocess.run([sys.executable, str(board_script()), "item", str(file)], stdin=subprocess.DEVNULL,
+                                    env={**os.environ, "KINGS_BOARD_FILE": profile}, capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            raise NotionError("board.py: no answer in 300 s; the card may exist already")
+    created = re.search(r"^\+  .*?([0-9a-f]{32})$", result.stdout, re.M)
+    if result.returncode or not created:
+        raise NotionError((result.stdout + result.stderr).strip())
+    print(created[0])
+    return created[1]
+
+
 def card(file, check):
     path = Path(file)
     data, base = json.loads(path.read_text(encoding="utf-8")), path.parent
@@ -432,14 +468,11 @@ def card(file, check):
         print(f"!  {len(data['questions'])} open question(s): not ready for an agent")
     if check:
         return
-    properties = {"Nome": {"title": [text(data["title"])]}, "Tipo": {"select": {"name": data["type"]}},
-                  "Resumo": {"rich_text": [text(data["summary"])]}, "Projeto": relation(PROJECT),
-                  "Prioridade": {"select": {"name": data.get("priority", "Média")}}, "Status": {"status": {"name": "Backlog"}}}
+    item = {key: data[key] for key in ("title", "type", "summary", "priority") if data.get(key)}
     if data.get("parent"):
-        properties["Parent item"] = relation(board_card(data["parent"])["id"])
-    page = ntn("/v1/pages", {"parent": {"type": "data_source_id", "data_source_id": CARDS}, "properties": properties})
-    append(page["id"], blocks)
-    print(f"+  {number_of(page)} {data['title']}\n{page['url']}")
+        board_card(data["parent"])
+        item["parent"] = data["parent"]
+    append(create_item({**item, "project": PROJECT}), blocks)
 
 
 def card_status(number, status):

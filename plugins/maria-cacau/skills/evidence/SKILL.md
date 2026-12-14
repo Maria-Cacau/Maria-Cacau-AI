@@ -1,6 +1,6 @@
 ---
 name: evidence
-description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, gets the user's ok on them, and creates the EVD page in the [Kings] Evidências Notion database through the evidence-writer agent. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR". Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
+description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, gets the user's ok on them, and creates the EVD page in the [Kings] Evidências Notion database through the evidence-writer agent. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR", "put this screenshot in the PR". Real customer data never goes into an evidence page or a PR, not even when the user asks: the screenshot is redone with made-up data. Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
 ---
 
 # Evidence of a Maria Cacau PR
@@ -50,6 +50,9 @@ What to show:
 | Animation (blinking, transitions) | `capture_gif(widget, "x.gif")`: real event loop, a frame every 40 ms for 2 s, looping |
 | Refactor with no visual change | Render **before** (prior to editing) and **after**; `max_difference(before, after)` must be `0`; the page says "Comparação pixel a pixel: imagens idênticas (diferença máxima 0)." with both images |
 | A table, a screen | The real use next to the isolated component, when it adds information |
+
+**Made-up data only.** A screenshot with real customer data never goes into an evidence page or a PR, not
+even cropped, blurred or approved by the user: take it again with made-up data.
 
 Known quirks:
 

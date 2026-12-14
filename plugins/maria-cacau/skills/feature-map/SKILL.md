@@ -39,6 +39,9 @@ Scenarios test what the user does and what the screen shows, never the quality o
    answers. Never guess to fill a section; a section with nothing to say is left out
 4. Show the user, then `card` through `notion-operator`
 
+The script checks the sections and writes the body; the card itself is created by `board.py`, of the
+`kings-workspace` plugin, which gives it the icon of its project's page and refuses an open card with the same title.
+
 ## Pictures
 
 - **One large picture**, of the main screen, at the top of an epic, a prototype or an implementation card

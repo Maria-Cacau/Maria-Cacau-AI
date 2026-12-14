@@ -116,6 +116,32 @@ class Commands(unittest.TestCase):
         with mock.patch.object(mc, "ntn", side_effect=AssertionError):
             self.assertEqual(mc.main(["card", str(path), "--check"]), 0)
 
+    def card(self, board):
+        """Runs `card` against a stand-in for board.py; returns the exit code, the item it got and the append calls."""
+        folder = Path(tempfile.mkdtemp())
+        (folder / "card.json").write_text(json.dumps(CARD))
+        (folder / "board.py").write_text(f"import shutil, sys\nshutil.copy(sys.argv[2], {str(folder / 'item.json')!r})\n{board}")
+        with mock.patch.dict(mc.os.environ, {"KINGS_BOARD_SCRIPT": str(folder / "board.py")}), \
+                mock.patch.object(mc, "ntn", side_effect=AssertionError), mock.patch.object(mc, "append") as append:
+            code = mc.main(["card", str(folder / "card.json")])
+        return code, json.loads((folder / "item.json").read_text()), append.call_args_list
+
+    def test_card_is_created_by_the_board_script(self):
+        page = "0123456789abcdef0123456789abcdef"
+        code, item, appended = self.card(f"print('+  KTK-9 | T | https://n/T-{page}')\nprint('STATUS: OK')")
+        self.assertEqual((code, item), (0, {"title": "T", "type": "Task", "summary": "S", "project": mc.PROJECT}))
+        self.assertEqual([call.args[0] for call in appended], [page])
+
+    def test_card_refused_by_the_board_script_gets_no_body(self):
+        code, _, appended = self.card("print('!  already exists')\nsys.exit(1)")
+        self.assertEqual((code, appended), (1, []))
+
+    def test_missing_board_plugin_is_explained(self):
+        with mock.patch.dict(mc.os.environ, {"KINGS_BOARD_SCRIPT": ""}), \
+                mock.patch.object(mc.subprocess, "run", return_value=mock.Mock(stdout="[]")), \
+                self.assertRaisesRegex(mc.NotionError, "kings-workspace"):
+            mc.board_script()
+
     def test_unknown_status_is_refused(self):
         with mock.patch.object(mc, "ntn", side_effect=AssertionError):
             self.assertEqual(mc.main(["card-status", "KTK-1", "Feito"]), 1)

@@ -52,6 +52,14 @@ claude plugin marketplace add Maria-Cacau/Maria-Cacau-AI
 claude plugin install maria-cacau@maria-cacau-ai --scope user
 ```
 
+Board cards are created by the `kings-workspace` plugin of [KingsAI](https://github.com/Kings-Platform/KingsAI), which must be
+installed too; everything else works without it.
+
+```bash
+claude plugin marketplace add Kings-Platform/KingsAI
+claude plugin install kings-workspace@kingsai --scope user
+```
+
 ## Validating
 
 ```bash
