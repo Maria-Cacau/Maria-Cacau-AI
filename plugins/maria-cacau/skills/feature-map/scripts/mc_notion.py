@@ -30,6 +30,8 @@ class NotionError(RuntimeError):
 # Notion
 
 def ntn(path, body=None, method=None):
+    # A POST that creates is never repeated after a 5xx: Notion may have created the page already.
+    creating = (method or ("POST" if body is not None else "GET")) == "POST" and not path.endswith(("/query", "/search"))
     command = ["ntn", "api", path]
     if body is not None:
         command += ["-X", method or "POST", "-d", "@-"]
@@ -43,7 +45,7 @@ def ntn(path, body=None, method=None):
         except FileNotFoundError:
             raise NotionError("the `ntn` CLI is not installed")
         except subprocess.TimeoutExpired:
-            raise NotionError(f"{path}: no answer in 90 s")
+            raise NotionError(f"{path}: no answer in 90 s" + (" (the page may have been created: look for it before trying again)" if creating else ""))
         try:
             data = json.loads(result.stdout)
         except ValueError:
@@ -51,14 +53,20 @@ def ntn(path, body=None, method=None):
         if data.get("object") != "error":
             time.sleep(0.35)
             return data
-        if data.get("status") not in (429, 500, 502, 503, 504):
+        status = data.get("status")
+        if creating and status in (500, 502, 503, 504):
+            raise NotionError(f"{path}: {data.get('message')} (the page may have been created: look for it before trying again)")
+        if status not in (429, 500, 502, 503, 504):
             break
         time.sleep(2 ** attempt)
     raise NotionError(f"{path}: {data.get('message')}")
 
 
+IMAGE_KINDS = {".png": "image/png", ".gif": "image/gif"}
+
+
 def upload(image: Path) -> str:
-    kind = {".png": "image/png", ".gif": "image/gif"}[image.suffix.lower()]
+    kind = IMAGE_KINDS[image.suffix.lower()]
     with image.open("rb") as stream:
         result = subprocess.run(["ntn", "files", "create", "--filename", image.name, "--content-type", kind, "--json"],
                                 stdin=stream, capture_output=True, text=True, timeout=180)
@@ -261,6 +269,8 @@ def validate(data, base):
         seen.add(scenario.get("title"))
     names = [feature.get("flow")] + [s["image"] for s in feature.get("screens", [])]
     names += [s.get("image") for s in data.get("scenarios", [])]
+    errors += [f"image type not supported (use PNG or GIF): {name}" for name in names
+               if name and Path(name).suffix.lower() not in IMAGE_KINDS]
     return errors + [f"image not found: {name}" for name in names if name and not (base / name).is_file()]
 
 
@@ -372,8 +382,8 @@ def main(argv=None):
             push(args.file, {i for i in args.only.split(",") if i}, args.force)
         else:
             list_scenarios(args.feature)
-    except (NotionError, OSError, ValueError) as error:
-        print(f"STATUS: ERROR\n{error}", file=sys.stderr)
+    except Exception as error:  # noqa: BLE001 - whatever fails, the caller must see STATUS: ERROR
+        print(f"STATUS: ERROR\n{error or type(error).__name__}", file=sys.stderr)
         return 1
     print("STATUS: OK")
     return 0

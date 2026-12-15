@@ -66,7 +66,8 @@ on `master`. The `wiki-sync` workflow publishes it and deletes the branch when t
 
 - Never with a red or pending check, and only after the user approves that PR. The exceptions are the sync
   PRs and the PRs with only unit tests approved by the `unit-tests` reviewer.
-- In MC-DesignSystem, when the PR is approved, green and only the Code Owner review is missing, the merge
-  uses `--admin`.
+- When the user authorizes it, for one PR or for a batch, the approval is recorded with the user's own
+  account and the merge follows the normal flow, with every check green. Never `--admin`: it skips the
+  branch protection, the required checks included.
 - `develop` reaches `main` only through a `release/X.Y.Z` branch.
 - After the merge, the card gets its delivery section and status.
