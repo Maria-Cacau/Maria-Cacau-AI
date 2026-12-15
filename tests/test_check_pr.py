@@ -139,6 +139,12 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(fails({**sync, "base": "epic/design-system", "head": "develop"}), [])
         self.assertIn("title type", fails({**sync, "base": "main", "head": "develop"}))
 
+    def test_epic_pr_into_develop_is_valid(self):
+        epic = pr(base="develop", head="epic/design-system")
+        self.assertEqual(fails(epic), [])
+        self.assertIn("branch name", fails({**epic, "base": "main"}))
+        self.assertIn("branch name", fails({**epic, "head": "epic/Design_System"}))
+
     def test_release_branches_are_skipped(self):
         self.assertEqual(fails(pr(title="Release: 5.2.0", body="", labels=[], base="main", head="release/5.2.0")), [])
 
@@ -159,6 +165,12 @@ class VersionRequiredTests(unittest.TestCase):
         self.assertTrue(self.required({"pre-merge.yml": on}))
         self.assertFalse(self.required({"pr.yml": off, "pre-merge.yml": on}))
         self.assertFalse(self.required({}))
+
+    def test_actions_repo_validates_the_title_in_pipeline_yml(self):
+        pipeline = "      - name: PR title\n        uses: Kings-Platform/KingsActions/actions/pr-title-check@v2\n"
+        self.assertTrue(self.required({"pr.yml": "    with:\n      audit: true\n", "pipeline.yml": pipeline}))
+        self.assertTrue(self.required({"pipeline.yml": pipeline}))
+        self.assertFalse(self.required({"pipeline.yml": "      - uses: actions/checkout@v7\n"}))
 
 
 if __name__ == "__main__":

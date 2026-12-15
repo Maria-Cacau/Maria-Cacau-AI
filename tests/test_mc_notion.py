@@ -1,5 +1,8 @@
+import contextlib
 import importlib.util
+import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +27,40 @@ class Validation(unittest.TestCase):
     def test_scenario_steps_must_be_lists(self):
         data = {"feature": {"name": "F", "pain": "P"}, "scenarios": [{**SCENARIO, "when": "b"}]}
         self.assertEqual(mc.validate(data, self.base), ["scenario 1: 'when' must be a list"])
+
+
+    def test_image_extension_is_checked_up_front(self):
+        (self.base / "shot.jpg").write_bytes(b"x")
+        data = {"feature": {"name": "F", "pain": "P", "flow": "shot.jpg"}}
+        self.assertEqual(mc.validate(data, self.base), ["image type not supported (use PNG or GIF): shot.jpg"])
+
+
+class Retries(unittest.TestCase):
+    def call(self, answers, *args):
+        """Runs ntn() against fake CLI answers; returns the result or the error, and how many calls were made."""
+        replies = [subprocess.CompletedProcess([], 0, json.dumps(a), "") for a in answers]
+        with mock.patch.object(mc.subprocess, "run", side_effect=replies) as run, mock.patch.object(mc.time, "sleep"):
+            try:
+                outcome = mc.ntn(*args)
+            except mc.NotionError as error:
+                outcome = error
+        return outcome, run.call_count
+
+    bad_gateway = {"object": "error", "status": 502, "message": "bad gateway"}
+
+    def test_a_creating_post_is_never_repeated_after_a_5xx(self):
+        outcome, calls = self.call([self.bad_gateway, {"id": "p"}], "/v1/pages", {"properties": {}})
+        self.assertEqual(calls, 1)
+        self.assertIn("may have been created", str(outcome))
+
+    def test_a_creating_post_is_repeated_after_a_429(self):
+        outcome, calls = self.call([{"object": "error", "status": 429, "message": "slow"}, {"id": "p"}], "/v1/pages", {"properties": {}})
+        self.assertEqual((outcome, calls), ({"id": "p"}, 2))
+
+    def test_reads_and_patches_are_repeated_after_a_5xx(self):
+        self.assertEqual(self.call([self.bad_gateway, {"id": "p"}], "/v1/pages/p")[1], 2)
+        self.assertEqual(self.call([self.bad_gateway, {"id": "p"}], "/v1/pages/p", {"properties": {}}, "PATCH")[1], 2)
+        self.assertEqual(self.call([self.bad_gateway, {"results": []}], "/v1/data_sources/x/query", {"page_size": 1})[1], 2)
 
 
 class Blocks(unittest.TestCase):
@@ -90,6 +127,13 @@ class Commands(unittest.TestCase):
 
     def test_id_of_another_feature_is_refused(self):
         self.assertEqual(self.push({**SCENARIO, "id": "MCBDD-1"})[:2], (1, []))
+
+    def test_an_unexpected_error_still_ends_with_status_error(self):
+        err = io.StringIO()
+        with mock.patch.object(mc, "push", side_effect=KeyError(".jpg")), contextlib.redirect_stderr(err):
+            code = mc.main(["push", "feature.json"])
+        self.assertEqual(code, 1)
+        self.assertTrue(err.getvalue().startswith("STATUS: ERROR"))
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ TITLE = re.compile(
     r"(?P<type>[A-Za-z]+)(?: - (?P<area>[^:]+))?: "
     r"(?P<text>\S.*)$"
 )
-# The pre-merge check reads any Notion link of the section; `[EVD-n](link)` is the preferred form.
+# The evidence check reads any Notion link of the section; `[EVD-n](link)` is the preferred form.
 EVIDENCE_LINK = re.compile(r"https://(?:app\.notion\.com|www\.notion\.so|notion\.so)/\S+")
 SECTION = re.compile(r"^## +(.+?)\s*$", re.M)
 
@@ -56,16 +56,26 @@ def gh(*args: str) -> str:
 
 def version_required(repo: str, ref: str) -> bool:
     """True when the repo's pull request workflow at `ref` runs the title check."""
-    # pr.yml is the standard (one workflow per PR); pre-merge.yml is where it was before.
+    # pr.yml is the standard (one workflow per PR); older repos wire the check in pre-merge.yml.
     for workflow in ("pr.yml", "pre-merge.yml"):
-        result = subprocess.run(
-            ["gh", "api", f"repos/{repo}/contents/.github/workflows/{workflow}?ref={ref}", "-q", ".content"],
-            capture_output=True, text=True,
-        )
-        if result.returncode == 0:
-            text = base64.b64decode(result.stdout.strip() or b"").decode(errors="replace")
-            return re.search(r"^\s*pr-title:\s*true\s*$", text, re.M) is not None
-    return False
+        text = workflow_text(repo, ref, workflow)
+        if text is not None:
+            if re.search(r"^\s*pr-title:\s*true\s*$", text, re.M):
+                return True
+            break
+    # Maria-Cacau-Actions validates the title in its own pipeline.yml, with the pr-title-check action.
+    pipeline = workflow_text(repo, ref, "pipeline.yml")
+    return pipeline is not None and re.search(r"^\s*(?:-\s*)?uses:\s*\S*/pr-title-check@", pipeline, re.M) is not None
+
+
+def workflow_text(repo: str, ref: str, workflow: str) -> str | None:
+    result = subprocess.run(
+        ["gh", "api", f"repos/{repo}/contents/.github/workflows/{workflow}?ref={ref}", "-q", ".content"],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        return None
+    return base64.b64decode(result.stdout.strip() or b"").decode(errors="replace")
 
 
 def sections(body: str) -> dict[str, str]:
@@ -133,7 +143,9 @@ def check(pr: dict, needs_version: bool, repo: str = "") -> list[str]:
     prefix = BRANCH_PREFIX.get(kind)
     stacked = re.fullmatch(r"(?:feature|fix|refactor)/[a-z0-9]+(?:-[a-z0-9]+)*", base) is not None and head == f"{base}-tests"
     named = prefix is not None and re.fullmatch(rf"{prefix}/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None
-    rule("branch name", named or (kind == "Test" and stacked),
+    # An epic PR brings the whole epic branch into develop, whatever the title type.
+    epic = base == "develop" and re.fullmatch(r"epic/[a-z0-9]+(?:-[a-z0-9]+)*", head) is not None
+    rule("branch name", named or epic or (kind == "Test" and stacked),
          f"branch should be `{prefix or '<type>'}/<kebab-case-name>` (got `{head}`)")
     if kind == "Test" and named:
         stacked = re.fullmatch(r"(?:feature|fix|refactor|test)/[a-z0-9]+(?:-[a-z0-9]+)*", base) is not None
