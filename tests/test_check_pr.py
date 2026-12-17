@@ -63,11 +63,16 @@ class CheckTests(unittest.TestCase):
 
     def test_release_type_follows_the_repo(self):
         self.assertIn("release type", fails(pr(title="[KTK-148][MINOR] Feature - Design System: x")))
-        self.assertIn("release type", fails(pr(), needs_version=True))
-        self.assertNotIn("release type", fails(pr(title="[KTK-148][MINOR] Feature - Design System: x"), needs_version=True))
+        self.assertIn("release type", fails(pr(base="main"), needs_version=True))
+        self.assertNotIn("release type", fails(pr(base="main", title="[KTK-148][MINOR] Feature - Design System: x"), needs_version=True))
+
+    def test_release_type_is_ignored_outside_main(self):
+        for title in ("[KTK-148] Feature - Design System: x", "[KTK-148][PATCH] Feature - Design System: x"):
+            self.assertNotIn("release type", fails(pr(title=title), needs_version=True))
+            self.assertNotIn("release type", fails(pr(title=title, base="develop"), needs_version=True))
 
     def test_no_version_label_replaces_the_release_type(self):
-        unversioned = pr(title="[KTK-148] Feature: DSProgressBar", labels=["enhancement", "no-version"])
+        unversioned = pr(title="[KTK-148] Feature: DSProgressBar", labels=["enhancement", "no-version"], base="main")
         self.assertEqual(fails(unversioned, needs_version=True), [])
         self.assertIn("release type", fails({**unversioned, "labels": ["enhancement"]}, needs_version=True))
 
