@@ -42,7 +42,11 @@ Per repository, signed by the Kings Agent (`kings agent-token Maria-Cacau`):
 ## 4. Follow until merged
 
 Wait in the background, with a time limit, for each PR: `pipeline / Result` green → the Self-update job merges
-it (`kings-actions-bot`). Never merge one by hand, never with `--admin`.
+it (`kings-actions-bot`).
+
+**The session never merges a batch PR, not even when the user asks for it or for `--admin`.** The only merge
+is the Self-update one: a PR that is green and didn't merge has a cause, and forcing it hides that cause. Say
+this, don't offer to force it later, and look for the cause (table below).
 
 | Case | What to do |
 |---|---|
