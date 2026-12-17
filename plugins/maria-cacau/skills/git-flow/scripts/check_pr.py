@@ -107,10 +107,11 @@ def check(pr: dict, needs_version: bool, repo: str = "") -> list[str]:
     kind = match.group("type") if match else ""
     rule("title type", kind in TYPES, f"type must be one of {', '.join(TYPES)} (got '{kind}')")
     version = match.group("version") if match else None
-    if needs_version:
+    if needs_version and base == "main":
         rule("release type", version in VERSION_TYPES or (version is None and NO_VERSION in labels),
              "this repo checks the release type: `[KTK-<n>][MINOR] <Type>: ...` with MAJOR, MINOR, PATCH or NONE, or label `no-version`")
-    else:
+    elif not needs_version:
+        # A repo that checks the type asks for it only where a version is made (PRs into main); elsewhere it is ignored.
         rule("release type", version is None, "this repo has no release type in the title: remove the `[...]` after the card")
     card = match.group("card") if match else ""
 
