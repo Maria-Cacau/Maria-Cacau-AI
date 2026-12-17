@@ -31,6 +31,7 @@ flow, labels, evidence base, card prefix) lives in this marketplace.
 | Skill | [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Python unit tests end to end: writers in parallel, an independent review as the gate, PR and merge |
 | Skill | [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Map of the Python rules in Maria-Cacau-Docs and the DS wiki: what to read per task, what to check before handing code over |
 | Skill | [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | From approved card to merged PR: plan, worktree, subagent writing, checks, stacked PRs, evidence, wiki branch, merge |
+| Skill | [ci-rollout](plugins/maria-cacau/skills/ci-rollout/SKILL.md) | One CI change to every repository: one CI-only PR per repository in the same batch, merged by Self-update when green, result as a table |
 | Agent | [unit-test-writer](plugins/maria-cacau/agents/unit-test-writer.md) | Writes the unit tests of one front and proves each one by breaking the rule it covers (Sonnet) |
 | Agent | [unit-test-reviewer](plugins/maria-cacau/agents/unit-test-reviewer.md) | Independent gate of unit test PRs: mutates the app code and refuses tests that don't notice (Sonnet) |
 | Agent | [scenario-analyst](plugins/maria-cacau/agents/scenario-analyst.md) | Proposes test scenarios from the problem and the rules, without seeing the code (Sonnet) |
