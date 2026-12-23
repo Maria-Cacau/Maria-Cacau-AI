@@ -1,92 +1,65 @@
 # Maria-Cacau-AI
 
-![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757)
-![Language](https://img.shields.io/badge/language-Python-3776AB?logo=python&logoColor=white)
+![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)
 [![License](https://img.shields.io/badge/license-GPL--3.0-brightgreen)](./LICENSE)
 
-</br>
+Claude Code plugin for working on the Maria Cacau repositories: writing code and tests, using the app, and
+delivering pull requests by the project's rules.
 
-Claude Code agents and skills for the Maria Cacau repositories. Generic, project-independent tools
-live in [KingsAI](https://github.com/Kings-Platform/KingsAI); what only makes sense here (the git
-flow, labels, evidence base, card prefix) lives in this marketplace.
+<details>
+<summary>Index</summary>
 
-#### Index
-
-- [Plugins](#plugins)
+- [Requirements](#requirements)
 - [Install](#install)
-- [Validating](#validating)
-- [CI and releases](#ci-and-releases)
-- [Author](#author)
+- [Quick usage](#quick-usage)
+- [Skills](#skills)
+- [Documentation](#documentation)
 
-## Plugins
+</details>
 
-### maria-cacau
+## Requirements
 
-| Kind | Name | What it does |
-|---|---|---|
-| Skill | [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | The rules: branch names and bases, PR title (`[KTK-<n>] <Type> - <Area>: <text>`), PR body, labels, evidence. The steps and the agents are the ones of `git-delivery`, in KingsAI |
-| Skill | [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Renders the changed Qt widgets offscreen (2x PNG, GIF, before/after diff) and says what an EVD has in particular. The steps and the page are the ones of `pr-evidence`, in KingsAI |
-| Skill | [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would, through the driver of Maria-Cacau-App: try a change, reproduce a bug, check real data, record the evidence |
-| Skill | [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Features and test scenarios in Notion, always in the same format; cards go through the `board` skill of KingsAI |
-| Skill | [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Python unit tests end to end: writers in parallel, an independent review as the gate, PR and merge |
-| Skill | [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Map of the Python rules in Maria-Cacau-Docs and the DS wiki: what to read per task, what to check before handing code over |
-| Skill | [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | From approved card to merged PR: plan, worktree, subagent writing, checks, stacked PRs, evidence, wiki branch, merge |
-| Skill | [ci-rollout](plugins/maria-cacau/skills/ci-rollout/SKILL.md) | One CI change to every repository: one CI-only PR per repository in the same batch, merged by Self-update when green, result as a table |
-| Agent | [unit-test-writer](plugins/maria-cacau/agents/unit-test-writer.md) | Writes the unit tests of one front and proves each one by breaking the rule it covers (Sonnet) |
-| Agent | [unit-test-reviewer](plugins/maria-cacau/agents/unit-test-reviewer.md) | Independent gate of unit test PRs: mutates the app code and refuses tests that don't notice (Sonnet) |
-| Agent | [scenario-analyst](plugins/maria-cacau/agents/scenario-analyst.md) | Proposes test scenarios from the problem and the rules, without seeing the code (Sonnet) |
-| Agent | [notion-operator](plugins/maria-cacau/agents/notion-operator.md) | Runs one command of `mc_notion.py` (Haiku) |
-| Script | [evidence_capture.py](plugins/maria-cacau/skills/evidence/scripts/evidence_capture.py) | `capture`, `capture_gif`, `max_difference` for the evidence scripts (PyQt6, Pillow) |
-| Script | [mc_notion.py](plugins/maria-cacau/skills/feature-map/scripts/mc_notion.py) | Writes features and scenarios from a JSON file with `ntn`; skips what did not change |
-| Script | [check_pr.py](plugins/maria-cacau/skills/git-flow/scripts/check_pr.py) | Checks a PR, or a draft before opening it, against every rule; `OK`/`FAIL` per rule |
-
-```bash
-# Check an open PR
-python3 plugins/maria-cacau/skills/git-flow/scripts/check_pr.py --repo Maria-Cacau/Maria-Cacau-App --pr 106
-```
+- [Claude Code](https://code.claude.com)
+- The `kings-workspace` plugin of [KingsAI](https://github.com/Kings-Platform/KingsAI), for board cards, branches,
+  pull requests and evidence pages. The install below includes it
 
 ## Install
 
 ```bash
+# KingsAI, for the kings-workspace plugin
+claude plugin marketplace add Kings-Platform/KingsAI
+claude plugin install kings-workspace@kingsai --scope user
+
+# This plugin
 claude plugin marketplace add Maria-Cacau/Maria-Cacau-AI
 claude plugin install maria-cacau@maria-cacau-ai --scope user
 ```
 
-Board cards, branches, pull requests and evidence pages go through the `kings-workspace` plugin of
-[KingsAI](https://github.com/Kings-Platform/KingsAI), which must be installed too.
+## Quick usage
 
-```bash
-claude plugin marketplace add Kings-Platform/KingsAI
-claude plugin install kings-workspace@kingsai --scope user
+Ask in your own words, inside a Maria Cacau repository, and the matching skill starts:
+
+```text
+confere o PR 105
 ```
 
-## Validating
+## Skills
 
-```bash
-claude plugin validate .
-claude plugin validate plugins/maria-cacau
-python3 -m unittest discover -s tests
+| Skill | What it does |
+|---|---|
+| [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | Takes a card from plan to merged pull request |
+| [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Finds the Python rules that apply to a task |
+| [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Writes, reviews and delivers Python unit tests |
+| [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would |
+| [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Produces the images or GIF of a pull request |
+| [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | Applies the branch, title, body and label rules |
+| [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Documents features and test scenarios in Notion |
+| [ci-rollout](plugins/maria-cacau/skills/ci-rollout/SKILL.md) | Takes one CI change to every repository |
 
-# Install in a throwaway config, so the real ~/.claude stays untouched
-export CLAUDE_CONFIG_DIR="$(mktemp -d)"
-claude plugin marketplace add ./
-claude plugin install maria-cacau@maria-cacau-ai --scope user
-claude plugin list
-```
+## Documentation
 
-</br>
-
----
-
-## CI and releases
-
-- Every PR runs `claude plugin validate --strict`, the KingsActions `plugin-lint`, the tests in `tests/` and a workflow audit; the PR title carries the release type (`[MINOR] Title`, `MAJOR|MINOR|PATCH|NONE`, or the `no-version` label).
-- On merge to `main`, each changed plugin gets its own release, tagged `x.y.z-<suffix>` (e.g. `1.0.1-mc`); one bot commit writes the `plugin.json` versions and `RELEASES.md`.
-- The plugin eval (`eval.yml`) runs only by hand: it spends Claude subscription quota.
-
-</br>
-
----
+- [Maria-Cacau-Docs](https://github.com/Maria-Cacau/Maria-Cacau-Docs): the rules the skills follow, in Portuguese
+- [Release notes](RELEASES.md): what changed in each version
 
 ## Author
 
