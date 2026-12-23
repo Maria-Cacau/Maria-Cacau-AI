@@ -1,6 +1,6 @@
 ---
 name: ci-rollout
-description: Takes one CI change to every Maria Cacau repository at once — one CI-only PR per repository, opened in the same batch, each merged by itself by the Self-update job when green — and reports the result as a table. Use when the user says "atualiza a CI de todo mundo", "todos os repos passam a usar esse parâmetro", "leva esse workflow pra todos os repositórios", "manda os PRs de CI em lote", "roll this CI change out to every repo", "update the workflows everywhere". Also when asked to merge or force (`--admin`) one of those batch CI PRs: the session never merges them, the Self-update job does. Not for a change in one repository only (git-flow) nor for app code.
+description: 'Takes one CI change to every Maria Cacau repository at once — one CI-only PR per repository, opened in the same batch, each merged by itself by the Self-update job when green — and reports the result as a table. Use when the user says "atualiza a CI de todo mundo", "todos os repos passam a usar esse parâmetro", "leva esse workflow pra todos os repositórios", "manda os PRs de CI em lote", "roll this CI change out to every repo", "update the workflows everywhere". Also when asked to merge or force (`--admin`) one of those batch CI PRs: the session never merges them, the Self-update job does. Not for a change in one repository only (git-flow) nor for app code.'
 ---
 
 # CI rollout

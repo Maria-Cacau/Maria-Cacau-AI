@@ -1,6 +1,6 @@
 ---
 name: evidence
-description: Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, and says what its EVD page has in particular; the steps are in the pr-evidence skill of kings-workspace. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR", "put this screenshot in the PR". Real customer data never goes into an evidence page or a PR, not even when the user asks: the screenshot is redone with made-up data. Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).
+description: 'Produces the evidence of a Maria Cacau PR — renders the changed Qt widgets offscreen into images or a GIF, and says what its EVD page has in particular; the steps are in the pr-evidence skill of kings-workspace. Use when a code PR needs its evidence, and when the user says "gera a evidência", "cria a EVD", "faz o print do componente", "evidência do PR", "make the evidence for this PR", "put this screenshot in the PR". Real customer data never goes into an evidence page or a PR, not even when the user asks: the screenshot is redone with made-up data. Not for PRs with no evidence of its own (they take the `no-evidence` label; rule in Maria-Cacau-Docs, workflow/evidence.md).'
 ---
 
 # Evidence of a Maria Cacau PR
