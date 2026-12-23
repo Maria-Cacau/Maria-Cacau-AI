@@ -3,41 +3,42 @@
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)
 [![License](https://img.shields.io/badge/license-GPL--3.0-brightgreen)](./LICENSE)
 
-Claude Code plugin for working on the Maria Cacau repositories: writing code and tests, using the app, and
-delivering pull requests by the project's rules.
+Plugin do Claude Code para trabalhar nos repositórios da Maria Cacau: escreve código e testes, usa o app e entrega PRs
+pelas regras do projeto.
 
 <details>
-<summary>Index</summary>
+<summary>Índice</summary>
 
-- [Requirements](#requirements)
-- [Install](#install)
-- [Quick usage](#quick-usage)
+- [Requisitos](#requisitos)
+- [Instalar](#instalar)
+- [Uso rápido](#uso-rápido)
 - [Skills](#skills)
-- [Documentation](#documentation)
+- [Documentação](#documentação)
 
 </details>
 
-## Requirements
+## Requisitos
 
-- [Claude Code](https://code.claude.com)
-- The `kings-workspace` plugin of [KingsAI](https://github.com/Kings-Platform/KingsAI), for board cards, branches,
-  pull requests and evidence pages. The install below includes it
+| Ferramenta | Para quê |
+|---|---|
+| [Claude Code](https://code.claude.com) | Rodar o plugin |
+| Plugin `kings-workspace` do [KingsAI](https://github.com/Kings-Platform/KingsAI) | Cards, branches, PRs e evidências. Já está na instalação abaixo |
 
-## Install
+## Instalar
 
 ```bash
-# KingsAI, for the kings-workspace plugin
+# KingsAI, por causa do plugin kings-workspace
 claude plugin marketplace add Kings-Platform/KingsAI
 claude plugin install kings-workspace@kingsai --scope user
 
-# This plugin
+# Este plugin
 claude plugin marketplace add Maria-Cacau/Maria-Cacau-AI
 claude plugin install maria-cacau@maria-cacau-ai --scope user
 ```
 
-## Quick usage
+## Uso rápido
 
-Ask in your own words, inside a Maria Cacau repository, and the matching skill starts:
+Dentro de um repositório da Maria Cacau, peça com as suas palavras, e a skill certa começa:
 
 ```text
 confere o PR 105
@@ -45,29 +46,29 @@ confere o PR 105
 
 ## Skills
 
-| Skill | What it does |
+| Skill | O que faz |
 |---|---|
-| [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | Takes a card from plan to merged pull request |
-| [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Finds the Python rules that apply to a task |
-| [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Writes, reviews and delivers Python unit tests |
-| [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Uses the desktop app as a person would |
-| [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Produces the images or GIF of a pull request |
-| [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | Applies the branch, title, body and label rules |
-| [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Documents features and test scenarios in Notion |
-| [ci-rollout](plugins/maria-cacau/skills/ci-rollout/SKILL.md) | Takes one CI change to every repository |
+| [code-delivery](plugins/maria-cacau/skills/code-delivery/SKILL.md) | Leva um card do plano ao PR mergeado |
+| [python-standards](plugins/maria-cacau/skills/python-standards/SKILL.md) | Encontra as regras de Python que valem para a tarefa |
+| [unit-tests](plugins/maria-cacau/skills/unit-tests/SKILL.md) | Escreve, revisa e entrega testes unitários em Python |
+| [app-driver](plugins/maria-cacau/skills/app-driver/SKILL.md) | Usa o app como uma pessoa usaria |
+| [evidence](plugins/maria-cacau/skills/evidence/SKILL.md) | Gera as imagens ou o GIF de um PR |
+| [git-flow](plugins/maria-cacau/skills/git-flow/SKILL.md) | Aplica as regras de branch, título, texto e labels |
+| [feature-map](plugins/maria-cacau/skills/feature-map/SKILL.md) | Documenta features e cenários de teste no Notion |
+| [ci-rollout](plugins/maria-cacau/skills/ci-rollout/SKILL.md) | Leva uma mudança de CI a todos os repositórios |
 
-## Documentation
+## Documentação
 
-- [Maria-Cacau-Docs](https://github.com/Maria-Cacau/Maria-Cacau-Docs): the rules the skills follow, in Portuguese
-- [Release notes](RELEASES.md): what changed in each version
+- [Maria-Cacau-Docs](https://github.com/Maria-Cacau/Maria-Cacau-Docs): as regras que as skills seguem
+- [Versões](RELEASES.md): o que mudou em cada uma
 
-## Author
+## Autor
 
 <table>
     <tr>
         <td align="center">
             <a href="https://github.com/Gui25Reis">
-                <img src="https://avatars1.githubusercontent.com/u/48360732" width="100px;" alt="Gui Reis's profile picture at GitHub"/><br>
+                <img src="https://avatars1.githubusercontent.com/u/48360732" width="100px;" alt="Foto do Gui Reis no GitHub"/><br>
                 <sub>
                     <b>Gui Reis</b>
                 </sub>
