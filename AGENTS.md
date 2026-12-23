@@ -21,6 +21,20 @@
 - **CI no PR:** um workflow só, o `pr.yml`: `Verify` (título, validação, lint, testes, auditoria) → `Eval` → `Result`, o único check obrigatório. Depois do `Result`, o `Self-update` mergeia sozinho um PR do Kings Agent que só mexe em `.github/` e não pede release. Padrão em [KingsActions](https://github.com/Kings-Platform/KingsActions/blob/main/.github/workflows/README.md).
 - **Eval:** roda no `pr.yml` quando o PR mexe no plugin e não está em draft, depois que o `Verify` passa. Pra repetir, "Re-run" do job; avulso, o `eval.yml` manual. Gasta a cota da assinatura Claude do Gui; a anotação *Eval usage* mostra tokens e o equivalente em US$.
 
+## Validar
+
+```bash
+claude plugin validate .
+claude plugin validate plugins/maria-cacau
+python3 -m unittest discover -s tests
+
+# Instala numa configuração descartável, sem tocar no ~/.claude
+export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+claude plugin marketplace add ./
+claude plugin install maria-cacau@maria-cacau-ai --scope user
+claude plugin list
+```
+
 ## Git
 
 - **PR sempre aberto como draft.** Nenhum workflow automático roda em draft. Só passa pra *ready for review* quando estiver tudo ok: sair do draft inicia o pipeline e, se o PR mexe em plugin, o eval automático, que gasta a cota da assinatura do Gui (cerca de US$ 1,66 equivalente por rodada completa no KingsCareer). Cada push com o PR fora do draft roda de novo. Eval que falha deixa o `Result` vermelho e bloqueia o merge.
