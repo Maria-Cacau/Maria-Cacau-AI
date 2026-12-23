@@ -5,7 +5,7 @@
 
 ## Regras do repo
 
-- Conteúdo dos plugins e README em **inglês**. Idioma de PR: a regra do Maria-Cacau-Docs (`workflow/git.md`). Neste repo, inglês.
+- Conteúdo dos plugins em **inglês**; README em **português**. Idioma de PR: a regra do Maria-Cacau-Docs (`workflow/git.md`). Neste repo, inglês.
 - Aqui fica o que é **específico da Maria Cacau**. O que serve pra qualquer projeto vai pro KingsAI; quando uma regra daqui ganhar um segundo uso fora da Maria Cacau, extrair a parte genérica pra lá.
 - Sem segredo nem token. IDs internos só quando forem necessários pra regra.
 - Skill: a `description` é o gatilho — **quando** usar, com as frases que o usuário falaria.
@@ -20,6 +20,20 @@
 - Cada plugin tem uma label com a sigla (`.github/labeler.yml`), colocada sozinha no PR.
 - **CI no PR:** um workflow só, o `pr.yml`: `Verify` (título, validação, lint, testes, auditoria) → `Eval` → `Result`, o único check obrigatório. Depois do `Result`, o `Self-update` mergeia sozinho um PR do Kings Agent que só mexe em `.github/` e não pede release. Padrão em [KingsActions](https://github.com/Kings-Platform/KingsActions/blob/main/.github/workflows/README.md).
 - **Eval:** roda no `pr.yml` quando o PR mexe no plugin e não está em draft, depois que o `Verify` passa. Pra repetir, "Re-run" do job; avulso, o `eval.yml` manual. Gasta a cota da assinatura Claude do Gui; a anotação *Eval usage* mostra tokens e o equivalente em US$.
+
+## Validar
+
+```bash
+claude plugin validate .
+claude plugin validate plugins/maria-cacau
+python3 -m unittest discover -s tests
+
+# Instala numa configuração descartável, sem tocar no ~/.claude
+export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+claude plugin marketplace add ./
+claude plugin install maria-cacau@maria-cacau-ai --scope user
+claude plugin list
+```
 
 ## Git
 
