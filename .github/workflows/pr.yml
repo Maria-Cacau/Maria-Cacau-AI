@@ -49,6 +49,19 @@ jobs:
         with:
           sync-labels: true
 
+  # Not a required check: a problem in the site must not hold a merge.
+  docs:
+    name: Docs
+    if: ${{ github.event.pull_request.draft != true }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: Kings-Platform/KingsActions/.github/workflows/site-build.yml@v2
+    with:
+      install: agents-atlas~=0.4.0
+      command: .github/scripts/build-site.sh
+      site-dir: build/site
+
   # Beside the pipeline and never a required check: a drawing that fails must not hold a merge.
   actions-flow-diff:
     if: ${{ github.event.pull_request.draft != true }}
