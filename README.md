@@ -59,6 +59,10 @@ confere o PR 105
 
 ## Documentação
 
+> [!IMPORTANT]
+> O [site](https://maria-cacau.github.io/Maria-Cacau-AI/) tem a documentação completa: cada skill e agente, e como um chama
+> o outro.
+
 - [Maria-Cacau-Docs](https://github.com/Maria-Cacau/Maria-Cacau-Docs): as regras que as skills seguem
 - [Versões](RELEASES.md): o que mudou em cada uma
 
