@@ -25,6 +25,8 @@ jobs:
     with:
       # Read by the git-flow skill's check_pr.py to know that titles here carry a release type.
       pr-title: true
+      # Only a merge into these branches makes a version: a PR into any other needs no type.
+      pr-title-version-branches: main
       audit-min-severity: low
       eval: true
       eval-paths: plugins/**
