@@ -39,7 +39,8 @@ Always, without an extra agent:
 - the rendered widget looked at.
 - in Maria-Cacau-App, the change used in the app through `app-driver`, before the PR.
 
-A lesson from a review that serves other components goes to `code/checklist.md`, through a PR.
+A lesson from a review that serves other code becomes a rule in Maria-Cacau-Docs, on the page of its subject
+(`code/conventions.md`, `code/pyqt.md`, `code/testing.md`), through a PR.
 
 A reviewer subagent (larger model) runs **only** when the user asks, or for a concrete reason said out
 loud (central component refactor, behaviour hard to test, very large diff). A blind auditor only when
