@@ -43,6 +43,8 @@ Anything missing → `STATUS: ERROR`, with nothing written.
 - **A limit:** both sides of it, and the opposite direction beyond its size (with a 7-day limit: -8, not only -1)
 - **State hides inside objects:** a module-level service can hold a storage or a cache. Build a new one in the
   test, or check that it starts empty. Change a global only through `monkeypatch` or a fixture that resets it
+- **A test for a fix fails without the fix:** run it on the old code before trusting it. A focus defect needs a real
+  focus in: `clearFocus()` then `setFocus()` in an active window. Test the way out too (Escape, click outside)
 - **No test depends on another:** each proves its point alone and in reverse order. Every file opened is closed,
   or the cleanup fails on Windows
 - **Assert the state, not a reader that repairs it.** A fixture or a limit applied automatically needs a test

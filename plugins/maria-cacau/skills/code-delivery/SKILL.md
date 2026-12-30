@@ -25,7 +25,8 @@ images in `evidence`. When a page of Maria-Cacau-Docs and this skill disagree, t
 ## 3. Write
 
 - The code is written by a general-purpose subagent on a **closed brief**: worktree path, files,
-  exact API, the reference file to copy, what not to do (no new tests in PR A, no snapshot baselines).
+  exact API, the reference file to copy, what not to do (no new tests in PR A, no snapshot baselines),
+  and `code/checklist.md` of Maria-Cacau-Docs, read by the writer before handing over.
 - The subagent may commit; it never pushes.
 
 ## 4. Check in the main session
@@ -37,6 +38,9 @@ Always, without an extra agent:
 - for a refactor, pixel comparison before/after with difference 0;
 - the rendered widget looked at.
 - in Maria-Cacau-App, the change used in the app through `app-driver`, before the PR.
+
+A lesson from a review that serves other code becomes a rule in Maria-Cacau-Docs, on the page of its subject
+(`code/conventions.md`, `code/pyqt.md`, `code/testing.md`), through a PR.
 
 A reviewer subagent (larger model) runs **only** when the user asks, or for a concrete reason said out
 loud (central component refactor, behaviour hard to test, very large diff). A blind auditor only when
