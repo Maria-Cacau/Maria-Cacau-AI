@@ -22,7 +22,7 @@ Read a page with `gh api repos/Maria-Cacau/Maria-Cacau-Docs/contents/<path> -H "
 | Local backend | `backend/overview.md`, `backend/local-integration.md`, `decisions/0011-backend-local.md` | An existing route file |
 | Names, docstrings, comments | `code/language.md`, `decisions/0008-docstrings-pt-br.md` | — |
 | Tests | `code/testing.md`, `decisions/0007-testes-pytest-qt.md` | The test of the neighbouring class (the `unit-tests` skill writes and reviews them) |
-| Design system component | Wiki: Home, Arquitetura, Componentes, Docstrings, Testes | The neighbouring component |
+| Design system component | `code/conventions.md`, `code/checklist.md`; Wiki: Home, Arquitetura, Componentes, Docstrings, Testes | The neighbouring component |
 | Branches, PRs and evidence | `workflow/git.md`, `workflow/evidence.md` | — (the `git-flow` skill runs it) |
 
 **The reference file wins.** When there is a neighbouring feature or component, the new code solves
@@ -39,6 +39,8 @@ Each item points to its home; open it when in doubt.
 | Comment only for a non-obvious why, never tied to the session | `code/language.md` |
 | A closed set of values is an enum, never a string; a variable is named by its purpose | `code/language.md` |
 | Imports inside a package are relative; `__init__.py` is the public API | `code/conventions.md` |
+| A component's helper files are in its `_internal/`, generic pieces in `shared/`; one subject per method | `code/conventions.md` |
+| The slips that only a review used to catch: structure, Qt traps, tests, before pushing | `code/checklist.md` |
 | Every user-visible text lives in `strings.py` | `code/conventions.md` |
 | Layers only import what the dependency table allows | `architecture/clean-architecture/overview.md` |
 | Tests mirror `src/`, one file per class, Given/When/Then | `code/testing.md` |
