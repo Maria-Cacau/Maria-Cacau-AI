@@ -1,5 +1,6 @@
 # Maria-Cacau-AI
 
+[![CI](https://img.shields.io/github/actions/workflow/status/Maria-Cacau/Maria-Cacau-AI/release.yml?branch=main&event=push&label=CI)](https://github.com/Maria-Cacau/Maria-Cacau-AI/actions/workflows/release.yml?query=branch%3Amain)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)
 [![License](https://img.shields.io/badge/license-GPL--3.0-brightgreen)](./LICENSE)
 
